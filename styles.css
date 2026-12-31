@@ -936,32 +936,60 @@ body {
   color: var(--green-dark);
   margin-top: 4px;
 }
-/* TABULEIRO ESTILO JOGO DA VIDA */
+/* TABULEIRO COM CENÁRIO ILUSTRADO */
 .board-wrap {
+  position: relative;
   width: 100%;
+  aspect-ratio: 4 / 3;
   border-radius: 18px;
   overflow: hidden;
   border: 2px solid #d9ebd2;
-  background: linear-gradient(180deg, #7dd3fc 0%, #bae6fd 42%, #86efac 42%, #4ade80 100%);
-  box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.06);
+  background: url("assets/tabuleiro-bg.jpeg") center/cover no-repeat;
+  box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.08);
 }
 
-.board-svg {
-  display: block;
-  width: 100%;
-  height: auto;
+.board-pin {
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.92);
+  border: 2px solid #1e293b;
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  font-weight: 800;
+  color: #1e293b;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.25);
+  font-family: "Fredoka", sans-serif;
 }
 
-.board-node-circle {
-  transition: transform 0.25s ease;
+.board-pin.done {
+  background: #f59e0b;
+  color: #fff;
+  border-color: #fff;
 }
 
-.board-avatar-group {
-  transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
-  animation: avatarFloat 2s ease-in-out infinite;
+.board-pin.current {
+  background: #69d143;
+  color: #fff;
+  border-color: #fff;
+  box-shadow: 0 0 0 4px rgba(105, 209, 67, 0.45);
 }
 
-@keyframes avatarFloat {
-  0%, 100% { filter: drop-shadow(0 4px 3px rgba(0, 0, 0, 0.22)); }
-  50% { filter: drop-shadow(0 8px 6px rgba(0, 0, 0, 0.16)); }
+.board-pin.goal {
+  background: #fef08a;
+  color: #854d0e;
+}
+
+.board-avatar {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  transform: translate(-50%, -88%);
+  transition: left 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), top 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+  pointer-events: none;
+  filter: drop-shadow(0 4px 4px rgba(0, 0, 0, 0.35));
+  z-index: 5;
 }
