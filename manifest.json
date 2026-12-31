@@ -1,0 +1,9 @@
+{
+  "name": "HeroKids",
+  "short_name": "HeroKids",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f8f5ec",
+  "theme_color": "#69d143",
+  "orientation": "portrait"
+}
