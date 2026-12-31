@@ -1,1 +1,205 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>HeroKids</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- TOPO -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">✦</span>
+        <span class="brand-name">HeroKids</span>
+      </div>
+      <button id="btn-toggle-mode" class="btn-mode-pais" type="button">
+        <span>🛡️</span> Modo Pais
+      </button>
+    </header>
 
+    <!-- MODO CRIANÇA -->
+    <main id="view-crianca" class="view active">
+      <!-- CARD PERFIL DO HERÓI -->
+      <section class="card profile-card">
+        <div class="avatar-wrap">
+          <div class="avatar-circle" id="hero-avatar">
+            <!-- Avatar SVG simples (depois dá para trocar por foto/skin) -->
+            <svg viewBox="0 0 80 80" width="64" height="64" aria-label="Avatar do herói">
+              <circle cx="40" cy="40" r="38" fill="#E8F8E5"/>
+              <!-- Capa -->
+              <path d="M22 50 L14 74 L66 74 L58 50 Z" fill="#22C55E"/>
+              <!-- Corpo -->
+              <rect x="27" y="46" width="26" height="24" rx="10" fill="#2563EB"/>
+              <!-- Emblema -->
+              <polygon points="40,51 35,59 40,59 38,65 45,56 40,56" fill="#FACC15"/>
+              <!-- Cabeça -->
+              <circle cx="40" cy="31" r="16" fill="#F6C8A4"/>
+              <!-- Cabelo -->
+              <path d="M24 30 C24 14, 56 14, 56 30 C52 22, 44 21, 40 24 C34 20, 28 23, 24 30 Z" fill="#5C3A21"/>
+              <!-- Olhos -->
+              <circle cx="34" cy="32" r="2.2" fill="#1F2937"/>
+              <circle cx="46" cy="32" r="2.2" fill="#1F2937"/>
+              <!-- Sorriso -->
+              <path d="M35 39 Q40 43 45 39" fill="none" stroke="#9A3412" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <span class="level-badge" id="hero-level-badge">Nv 3</span>
+        </div>
+
+        <div class="profile-info">
+          <div class="profile-subtitle" id="hero-rank">Nível 3 • Aventureiro</div>
+          <h1 class="profile-name" id="hero-name">Pequeno Isaac</h1>
+          <div class="xp-bar-track">
+            <div class="xp-bar-fill" id="hero-xp-bar" style="width: 36%;"></div>
+          </div>
+          <div class="profile-stats">
+            <span id="hero-xp-text">110 / 300 XP</span>
+            <span class="coins-pill">
+              <span class="coin-dot">🪙</span>
+              <strong id="hero-coins">10</strong>
+            </span>
+          </div>
+        </div>
+      </section>
+
+      <!-- OFENSIVA -->
+      <section class="card streak-card">
+        <div class="streak-icon">
+          <span class="flame">🔥</span>
+          <span class="streak-count" id="hero-streak">1</span>
+        </div>
+        <div>
+          <div class="streak-title" id="streak-title">1 dia seguido!</div>
+          <div class="streak-sub">Continue cumprindo missões 🔥</div>
+        </div>
+      </section>
+
+      <!-- MEDALHAS -->
+      <section class="card medals-card">
+        <h2 class="section-title">Medalhas <span>🏅</span></h2>
+        <div class="medals-row" id="medals-list">
+          <div class="medal unlocked">
+            <div class="medal-circle medal-gold">☆</div>
+            <span>Aventureiro</span>
+          </div>
+          <div class="medal unlocked">
+            <div class="medal-circle medal-pink">✦</div>
+            <span>Primeiros<br/>Passos</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- MASCOTE ROBÔ ANIMADO -->
+      <section class="card pet-card" id="pet-card">
+        <div class="pet-layout">
+          <div class="pet-stage" id="pet-stage" aria-label="Mascote Robô">
+            <span class="pet-mood-bubble" id="pet-mood-bubble">😢</span>
+            <div class="hearts-layer" id="hearts-layer"></div>
+
+            <!-- Robô em SVG animado -->
+            <svg id="robot-svg" class="robot state-sad" viewBox="0 0 120 120" width="96" height="96">
+              <!-- Antena -->
+              <g class="robot-antenna">
+                <line x1="60" y1="22" x2="60" y2="10" stroke="#64748B" stroke-width="4" stroke-linecap="round"/>
+                <circle class="antenna-tip" cx="60" cy="9" r="5" fill="#F43F5E"/>
+              </g>
+              <!-- Orelhas -->
+              <rect x="16" y="46" width="8" height="22" rx="4" fill="#94A3B8"/>
+              <rect x="96" y="46" width="8" height="22" rx="4" fill="#94A3B8"/>
+              <!-- Cabeça -->
+              <rect x="24" y="22" width="72" height="68" rx="18" fill="#CBD5E1" stroke="#64748B" stroke-width="3"/>
+              <!-- Visor -->
+              <rect x="33" y="34" width="54" height="34" rx="10" fill="#E2E8F0" stroke="#94A3B8" stroke-width="2"/>
+              <!-- Olhos -->
+              <g class="robot-eyes">
+                <circle class="eye-left" cx="46" cy="51" r="6" fill="#FFFFFF" stroke="#334155" stroke-width="2.5"/>
+                <circle class="pupil-left" cx="46" cy="51" r="2.2" fill="#334155"/>
+                <circle class="eye-right" cx="74" cy="51" r="6" fill="#FFFFFF" stroke="#334155" stroke-width="2.5"/>
+                <circle class="pupil-right" cx="74" cy="51" r="2.2" fill="#334155"/>
+              </g>
+              <!-- Bochechas (aparecem quando feliz) -->
+              <circle class="cheek" cx="39" cy="60" r="3.5" fill="#FDA4AF"/>
+              <circle class="cheek" cx="81" cy="60" r="3.5" fill="#FDA4AF"/>
+              <!-- Boca -->
+              <g id="robot-mouth-sad">
+                <path d="M47 78 Q60 72 73 78" fill="none" stroke="#334155" stroke-width="3" stroke-linecap="round"/>
+              </g>
+              <g id="robot-mouth-happy" style="display:none;">
+                <path d="M46 74 Q60 85 74 74" fill="none" stroke="#16A34A" stroke-width="3.5" stroke-linecap="round"/>
+              </g>
+              <g id="robot-mouth-neutral" style="display:none;">
+                <line x1="47" y1="76" x2="73" y2="76" stroke="#334155" stroke-width="3" stroke-linecap="round"/>
+              </g>
+              <!-- Lágrima -->
+              <path class="robot-tear" d="M46 58 Q49 64 46 67 Q43 64 46 58 Z" fill="#38BDF8"/>
+              <!-- Pescoço / base -->
+              <rect x="42" y="90" width="36" height="10" rx="5" fill="#94A3B8"/>
+            </svg>
+          </div>
+
+          <div class="pet-stats">
+            <div class="pet-header">
+              <strong id="pet-name">Robô</strong>
+              <span class="pet-status-badge sad" id="pet-status-badge">Triste</span>
+            </div>
+
+            <div class="stat-row">
+              <div class="stat-label"><span>🍖 Fome</span><strong id="stat-fome-val">0%</strong></div>
+              <div class="stat-bar"><div class="stat-fill fill-fome" id="stat-fome-bar" style="width:0%"></div></div>
+            </div>
+
+            <div class="stat-row">
+              <div class="stat-label"><span>😊 Felicidade</span><strong id="stat-feliz-val">37%</strong></div>
+              <div class="stat-bar"><div class="stat-fill fill-feliz" id="stat-feliz-bar" style="width:37%"></div></div>
+            </div>
+
+            <div class="stat-row">
+              <div class="stat-label"><span>⚡ Energia</span><strong id="stat-energia-val">0%</strong></div>
+              <div class="stat-bar"><div class="stat-fill fill-energia" id="stat-energia-bar" style="width:0%"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pet-actions">
+          <button id="btn-carinho" class="btn-outline" type="button">♡ Dar Carinho</button>
+          <button id="btn-alimentar" class="btn-green" type="button">🍴 Alimentar (5 🪙)</button>
+        </div>
+
+        <p class="pet-hint" id="pet-hint">Complete uma missão para alegrar seu mascote!</p>
+      </section>
+
+      <!-- ABAS DO MODO CRIANÇA -->
+      <nav class="segmented-tabs" aria-label="Abas da criança">
+        <button class="seg-tab active" data-tab="missoes" type="button">⚔️ Missões do Dia</button>
+        <button class="seg-tab" data-tab="loja" type="button">🎁 Loja de Prêmios</button>
+      </nav>
+
+      <!-- CONTEÚDO: MISSÕES DO DIA -->
+      <section id="tab-missoes" class="tab-panel active">
+        <div id="missions-list" class="missions-list"></div>
+      </section>
+
+      <!-- CONTEÚDO: LOJA (PLACEHOLDER PRÓXIMA ETAPA) -->
+      <section id="tab-loja" class="tab-panel">
+        <div class="card empty-card">
+          <p><strong>🎁 Loja de Prêmios &amp; Skins</strong></p>
+          <p class="muted">Na Parte 2 vamos montar a loja completa e as skins animadas do Robô!</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- CONFETES -->
+  <div id="confetti-layer" class="confetti-layer"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
