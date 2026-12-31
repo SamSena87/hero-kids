@@ -706,19 +706,102 @@ function renderProgress() {
   const wrap = document.getElementById("hero-trail-board");
   if (!wrap) return;
 
-  // Coordenadas das 10 casas ao longo da estrada em S
+  // Coordenadas em % sobre a estrada de tabuleiro-bg.jpeg
   const nodes = [
-    { x: 58,  y: 252, color: "#ef4444", label: "1" },
-    { x: 120, y: 266, color: "#f97316", label: "2" },
-    { x: 192, y: 250, color: "#facc15", label: "3" },
-    { x: 248, y: 214, color: "#22c55e", label: "4" },
-    { x: 205, y: 168, color: "#3b82f6", label: "5" },
-    { x: 132, y: 158, color: "#8b5cf6", label: "6" },
-    { x: 76,  y: 128, color: "#ec4899", label: "7" },
-    { x: 128, y: 92,  color: "#f97316", label: "8" },
-    { x: 208, y: 84,  color: "#22c55e", label: "9" },
-    { x: 268, y: 102, color: "#eab308", label: "🏆" }
+    { left: 22, top: 82, label: "1" },
+    { left: 38, top: 88, label: "2" },
+    { left: 56, top: 87, label: "3" },
+    { left: 75, top: 80, label: "4" },
+    { left: 82, top: 62, label: "5" },
+    { left: 66, top: 53, label: "6" },
+    { left: 55, top: 43, label: "7" },
+    { left: 42, top: 37, label: "8" },
+    { left: 34, top: 48, label: "9" },
+    { left: 21, top: 43, label: "🏆" }
   ];
+
+  const currentIdx = Math.max(0, Math.min(9, h.level - 1));
+  const current = nodes[currentIdx];
+
+  const pinsHtml = nodes
+    .map((n, i) => {
+      const classes = ["board-pin"];
+      if (i < currentIdx) classes.push("done");
+      if (i === currentIdx) classes.push("current");
+      if (i === 9) classes.push("goal");
+      return `<div class="${classes.join(" ")}" style="left:${n.left}%; top:${n.top}%;">${n.label}</div>`;
+    })
+    .join("");
+
+  const avatarSvg = `
+    <div class="board-avatar" style="left:${current.left}%; top:${current.top}%;">
+      <svg viewBox="0 0 80 80" width="44" height="44" aria-label="Avatar do herói">
+        <path d="M22 50 L14 74 L66 74 L58 50 Z" fill="#22C55E" stroke="#14532D" stroke-width="2.5"/>
+        <rect x="27" y="46" width="26" height="24" rx="10" fill="#2563EB" stroke="#1E293B" stroke-width="2.5"/>
+        <polygon points="40,51 35,59 40,59 38,65 45,56 40,56" fill="#FACC15"/>
+        <circle cx="40" cy="31" r="16" fill="#F6C8A4" stroke="#1E293B" stroke-width="2.5"/>
+        <path d="M24 30 C24 14, 56 14, 56 30 C52 22, 44 21, 40 24 C34 20, 28 23, 24 30 Z" fill="#5C3A21"/>
+        <circle cx="34" cy="32" r="2.3" fill="#1F2937"/>
+        <circle cx="46" cy="32" r="2.3" fill="#1F2937"/>
+        <path d="M35 39 Q40 43 45 39" fill="none" stroke="#9A3412" stroke-width="2.2" stroke-linecap="round"/>
+      </svg>
+    </div>
+  `;
+
+  wrap.innerHTML = pinsHtml + avatarSvg;
+
+  document.getElementById("trail-xp-label").textContent = `${h.xp} / ${h.xpToNext} XP`;
+  document.getElementById("trail-goal").textContent = `Nível ${h.level} • Meta: Nível 10`;
+
+  // Mantém os gráficos de XP e Moedas logo abaixo
+  if (typeof Chart === "undefined") return;
+  const labels = ["Sex", "Sáb", "Dom", "Seg", "Ter", "Qua", "Qui"];
+  const xpData = [0, 0, 0, 0, 0, Math.round(h.xp * 0.6), h.xp];
+  const coinsData = [0, 0, 0, 0, 0, Math.round(h.coins * 0.7), h.coins];
+
+  const xpCanvas = document.getElementById("chart-xp");
+  const coinsCanvas = document.getElementById("chart-coins");
+  if (xpChartInstance) xpChartInstance.destroy();
+  if (coinsChartInstance) coinsChartInstance.destroy();
+
+  xpChartInstance = new Chart(xpCanvas, {
+    type: "line",
+    data: {
+      labels,
+      datasets: [{
+        data: xpData,
+        borderColor: "#69d143",
+        backgroundColor: "rgba(105, 209, 67, 0.2)",
+        fill: true,
+        tension: 0.35,
+        pointRadius: 3
+      }]
+    },
+    options: {
+      plugins: { legend: { display: false } },
+      scales: { y: { beginAtZero: true } }
+    }
+  });
+
+  coinsChartInstance = new Chart(coinsCanvas, {
+    type: "line",
+    data: {
+      labels,
+      datasets: [{
+        data: coinsData,
+        borderColor: "#f59e0b",
+        backgroundColor: "rgba(245, 158, 11, 0.2)",
+        fill: true,
+        tension: 0.35,
+        pointRadius: 3
+      }]
+    },
+    options: {
+      plugins: { legend: { display: false } },
+      scales: { y: { beginAtZero: true } }
+    }
+  });
+}
 
   // Casa atual baseada no nível (limitado de 1 a 10)
   const currentIdx = Math.max(0, Math.min(9, h.level - 1));
