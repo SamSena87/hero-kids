@@ -8,6 +8,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#69d143" />
 </head>
 <body>
   <div class="app-shell">
@@ -230,6 +232,7 @@
         <button class="parent-tab active" data-ptab="aprovacao" type="button">⏳ Aprovação <span id="pending-badge" class="badge-count" style="display:none;">0</span></button>
         <button class="parent-tab" data-ptab="missoes" type="button">⚔️ Missões</button>
         <button class="parent-tab" data-ptab="loja" type="button">🎁 Loja</button>
+        <button class="parent-tab" data-ptab="progresso" type="button">📈 Progresso</button>
       </nav>
 
       <!-- ABA: APROVAÇÃO -->
@@ -253,6 +256,27 @@
           <button id="btn-new-reward" class="btn-green btn-sm" type="button">+ Novo Prêmio</button>
         </div>
         <div id="parent-rewards-list" class="shop-grid"></div>
+      </section>
+      <!-- ABA: PROGRESSO -->
+      <section id="ptab-progresso" class="ptab-panel">
+        <div class="card">
+          <div class="panel-header" style="margin-bottom: 12px;">
+            <h3 class="section-title" style="margin:0;">Trilha do Herói</h3>
+            <span class="muted" id="trail-goal" style="font-size:12px;">Nível 10 • 1000 XP</span>
+          </div>
+          <div id="hero-trail" class="hero-trail"></div>
+          <div class="trail-xp-label" id="trail-xp-label">110 / 300 XP</div>
+        </div>
+
+        <div class="card">
+          <h3 class="section-title">XP ao longo da semana</h3>
+          <canvas id="chart-xp" height="160"></canvas>
+        </div>
+
+        <div class="card">
+          <h3 class="section-title">Moedas ao longo da semana</h3>
+          <canvas id="chart-coins" height="160"></canvas>
+        </div>
       </section>
     </main>
 
@@ -342,5 +366,6 @@
   <div id="confetti-layer" class="confetti-layer"></div>
 
   <script src="app.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </body>
 </html>
