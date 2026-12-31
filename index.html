@@ -139,6 +139,22 @@
               <path class="robot-tear" d="M46 58 Q49 64 46 67 Q43 64 46 58 Z" fill="#38BDF8"/>
               <!-- Pescoço / base -->
               <rect x="42" y="90" width="36" height="10" rx="5" fill="#94A3B8"/>
+            <!-- ACESSÓRIOS DESBLOQUEÁVEIS (Skins) -->
+              <g id="acc-glasses" style="display:none;">
+                <rect x="36" y="45" width="20" height="12" rx="4" fill="#111827"/>
+                <rect x="64" y="45" width="20" height="12" rx="4" fill="#111827"/>
+                <line x1="56" y1="50" x2="64" y2="50" stroke="#111827" stroke-width="3"/>
+                <line x1="39" y1="48" x2="44" y2="48" stroke="#64748B" stroke-width="2" stroke-linecap="round"/>
+                <line x1="67" y1="48" x2="72" y2="48" stroke="#64748B" stroke-width="2" stroke-linecap="round"/>
+              </g>
+              <g id="acc-hat" style="display:none;">
+                <polygon points="60,2 42,24 78,24" fill="#8B5CF6" stroke="#6D28D9" stroke-width="2"/>
+                <circle cx="60" cy="3" r="4.5" fill="#FACC15"/>
+                <rect x="42" y="21" width="36" height="4" rx="2" fill="#F472B6"/>
+              </g>
+              <g id="acc-cape" style="display:none;">
+                <path d="M24 68 L8 108 L112 108 L96 68 Z" fill="#EF4444" opacity="0.9"/>
+              </g>
             </svg>
           </div>
 
@@ -185,15 +201,18 @@
       </section>
 
       <!-- CONTEÚDO: LOJA (PLACEHOLDER PRÓXIMA ETAPA) -->
+      <!-- CONTEÚDO: LOJA DE PRÊMIOS & SKINS -->
       <section id="tab-loja" class="tab-panel">
-        <div class="card empty-card">
-          <p><strong>🎁 Loja de Prêmios &amp; Skins</strong></p>
-          <p class="muted">Na Parte 2 vamos montar a loja completa e as skins animadas do Robô!</p>
+        <div class="shop-section">
+          <h2 class="section-title">Prêmios Reais <span>🎁</span></h2>
+          <div id="rewards-grid" class="shop-grid"></div>
+        </div>
+
+        <div class="shop-section">
+          <h2 class="section-title">Skins do Robô <span>✨</span></h2>
+          <div id="skins-grid" class="shop-grid"></div>
         </div>
       </section>
-    </main>
-  </div>
-
   <!-- TOAST -->
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
