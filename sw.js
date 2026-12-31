@@ -1,9 +1,9 @@
-const CACHE_NAME = "herokids-v2";
+const CACHE_NAME = "herokids-v3";
 const ASSETS = [
   "./",
   "./index.html",
-  "./styles.css",
-  "./app.js",
+  "./styles.css?v=3",
+  "./app.js?v=3",
   "./manifest.json",
   "./assets/tabuleiro-bg.jpeg"
 ];
