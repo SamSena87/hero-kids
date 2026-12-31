@@ -883,3 +883,56 @@ body {
   gap: 10px;
   margin-top: 16px;
 }
+/* ABAS DOS PAIS: 4 COLUNAS */
+.parent-tabs {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+/* TRILHA DO HERÓI */
+.hero-trail {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 10px 8px;
+  padding: 6px 0 10px;
+}
+
+.trail-node {
+  height: 44px;
+  border-radius: 14px;
+  border: 2px solid #e5dec9;
+  background: #fff;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--muted);
+  position: relative;
+}
+
+.trail-node.done {
+  background: #f59e0b;
+  border-color: #d97706;
+  color: #fff;
+}
+
+.trail-node.current {
+  background: #dcfce7;
+  border-color: var(--green);
+  color: #15803d;
+  box-shadow: 0 0 0 4px rgba(105, 209, 67, 0.25);
+  transform: scale(1.06);
+}
+
+.trail-node.goal {
+  background: #fef9c3;
+  border-color: #eab308;
+  color: #b45309;
+}
+
+.trail-xp-label {
+  text-align: center;
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--green-dark);
+  margin-top: 4px;
+}
