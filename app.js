@@ -1,4 +1,4 @@
-const STORAGE_KEY = "herokids_state_v1";
+const STORAGE_KEY = "herokids_state_v2";
 
 const DEFAULT_STATE = {
   pin: "1234",
@@ -9,14 +9,16 @@ const DEFAULT_STATE = {
     level: 3,
     xp: 110,
     xpToNext: 300,
-    coins: 10,
+    coins: 60, // saldo inicial bom para testar a loja/skins
     streak: 1
   },
   pet: {
     name: "Robô",
     fome: 20,
     felicidade: 37,
-    energia: 25
+    energia: 25,
+    equippedColor: "default",
+    equippedAccessories: []
   },
   missions: [
     { id: 1, title: "Lição de casa", xp: 10, coins: 10, icon: "📘", color: "#dbeafe", status: "todo" },
@@ -26,6 +28,20 @@ const DEFAULT_STATE = {
     { id: 5, title: "Ajudar no jantar", xp: 60, coins: 12, icon: "🍽️", color: "#fef3c7", status: "todo" },
     { id: 6, title: "Guardar brinquedos", xp: 40, coins: 8, icon: "🧸", color: "#dcfce7", status: "todo" },
     { id: 7, title: "Arrumar a cama", xp: 50, coins: 10, icon: "🛏️", color: "#ffe4e6", status: "todo" }
+  ],
+  rewards: [
+    { id: 1, title: "Cinema em casa", price: 100, icon: "🍿", color: "#ffedd5", redeemed: false },
+    { id: 2, title: "Brinquedo pequeno", price: 300, icon: "🎁", color: "#fde68a", redeemed: false },
+    { id: 3, title: "Passeio no parque", price: 200, icon: "🌲", color: "#dcfce7", redeemed: false },
+    { id: 4, title: "Escolher o jantar", price: 70, icon: "🍕", color: "#fed7aa", redeemed: true },
+    { id: 5, title: "1 hora de jogos", price: 100, icon: "🎮", color: "#dbeafe", redeemed: false }
+  ],
+  skins: [
+    { id: "color-gold", name: "Robô Dourado", type: "color", value: "#facc15", stroke: "#b45309", price: 40, icon: "🤖", bg: "#fef9c3", owned: false },
+    { id: "color-ninja", name: "Robô Ninja", type: "color", value: "#334155", stroke: "#0f172a", price: 50, icon: "🥷", bg: "#e2e8f0", owned: false },
+    { id: "acc-glasses", name: "Óculos Descolado", type: "acc", value: "acc-glasses", price: 25, icon: "😎", bg: "#e0f2fe", owned: false },
+    { id: "acc-hat", name: "Chapéu de Festa", type: "acc", value: "acc-hat", price: 20, icon: "🥳", bg: "#f3e8ff", owned: false },
+    { id: "acc-cape", name: "Capa de Herói", type: "acc", value: "acc-cape", price: 35, icon: "🦸", bg: "#fee2e2", owned: false }
   ]
 };
 
@@ -82,6 +98,27 @@ function jumpRobot() {
   svg.classList.remove("jump-once");
   void svg.offsetWidth;
   svg.classList.add("jump-once");
+}
+
+function applyRobotSkins() {
+  const head = document.querySelector('#robot-svg rect[x="24"][y="22"]');
+  if (head) {
+    const activeColor = state.skins.find((s) => s.type === "color" && s.id === state.pet.equippedColor);
+    if (activeColor) {
+      head.setAttribute("fill", activeColor.value);
+      head.setAttribute("stroke", activeColor.stroke);
+    } else {
+      head.setAttribute("fill", "#CBD5E1");
+      head.setAttribute("stroke", "#64748B");
+    }
+  }
+
+  ["acc-glasses", "acc-hat", "acc-cape"].forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) {
+      el.style.display = state.pet.equippedAccessories.includes(id) ? "block" : "none";
+    }
+  });
 }
 
 function renderHero() {
@@ -150,6 +187,8 @@ function renderPet() {
 
   const feedBtn = document.getElementById("btn-alimentar");
   feedBtn.disabled = state.hero.coins < 5 || (p.fome >= 100 && p.energia >= 100);
+
+  applyRobotSkins();
 }
 
 function renderMissions() {
@@ -201,10 +240,123 @@ function renderMissions() {
   });
 }
 
+function renderShop() {
+  const rewardsGrid = document.getElementById("rewards-grid");
+  rewardsGrid.innerHTML = "";
+
+  state.rewards.forEach((r) => {
+    const card = document.createElement("div");
+    card.className = "shop-card";
+    const canBuy = state.hero.coins >= r.price;
+
+    let btnHtml = "";
+    if (r.redeemed) {
+      btnHtml = `<button class="btn-shop redeemed" disabled>Resgatado ✓</button>`;
+    } else if (canBuy) {
+      btnHtml = `<button class="btn-shop buy" data-reward="${r.id}">Resgatar</button>`;
+    } else {
+      btnHtml = `<button class="btn-shop disabled" disabled>Moedas insuf.</button>`;
+    }
+
+    card.innerHTML = `
+      <div class="shop-icon" style="background:${r.color}">${r.icon}</div>
+      <div class="shop-title">${r.title}</div>
+      <div class="shop-price">🪙 ${r.price}</div>
+      ${btnHtml}
+    `;
+    rewardsGrid.appendChild(card);
+  });
+
+  rewardsGrid.querySelectorAll("[data-reward]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const r = state.rewards.find((x) => x.id === Number(btn.dataset.reward));
+      if (!r || r.redeemed || state.hero.coins < r.price) return;
+      state.hero.coins -= r.price;
+      r.redeemed = true;
+      saveState();
+      renderHero();
+      renderPet();
+      renderShop();
+      spawnConfetti();
+      showToast(`Prêmio "${r.title}" resgatado! 🎉`);
+    });
+  });
+
+  const skinsGrid = document.getElementById("skins-grid");
+  skinsGrid.innerHTML = "";
+
+  state.skins.forEach((s) => {
+    const card = document.createElement("div");
+    card.className = "shop-card";
+    const isEquipped =
+      s.type === "color"
+        ? state.pet.equippedColor === s.id
+        : state.pet.equippedAccessories.includes(s.value);
+    const canBuy = state.hero.coins >= s.price;
+
+    let btnHtml = "";
+    if (s.owned) {
+      btnHtml = isEquipped
+        ? `<button class="btn-shop equipped" data-skin-toggle="${s.id}">Equipado ✓</button>`
+        : `<button class="btn-shop equip" data-skin-toggle="${s.id}">Equipar</button>`;
+    } else if (canBuy) {
+      btnHtml = `<button class="btn-shop buy" data-skin-buy="${s.id}">Comprar</button>`;
+    } else {
+      btnHtml = `<button class="btn-shop disabled" disabled>Moedas insuf.</button>`;
+    }
+
+    card.innerHTML = `
+      <div class="shop-icon" style="background:${s.bg}">${s.icon}</div>
+      <div class="shop-title">${s.name}</div>
+      <div class="shop-price">${s.owned ? "Adquirido" : `🪙 ${s.price}`}</div>
+      ${btnHtml}
+    `;
+    skinsGrid.appendChild(card);
+  });
+
+  skinsGrid.querySelectorAll("[data-skin-buy]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const s = state.skins.find((x) => x.id === btn.dataset.skinBuy);
+      if (!s || s.owned || state.hero.coins < s.price) return;
+      state.hero.coins -= s.price;
+      s.owned = true;
+      if (s.type === "color") {
+        state.pet.equippedColor = s.id;
+      } else if (!state.pet.equippedAccessories.includes(s.value)) {
+        state.pet.equippedAccessories.push(s.value);
+      }
+      saveState();
+      renderAll();
+      jumpRobot();
+      spawnConfetti();
+      showToast(`${s.name} equipado no Robô! ✨`);
+    });
+  });
+
+  skinsGrid.querySelectorAll("[data-skin-toggle]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const s = state.skins.find((x) => x.id === btn.dataset.skinToggle);
+      if (!s || !s.owned) return;
+      if (s.type === "color") {
+        state.pet.equippedColor = state.pet.equippedColor === s.id ? "default" : s.id;
+      } else {
+        const idx = state.pet.equippedAccessories.indexOf(s.value);
+        if (idx >= 0) state.pet.equippedAccessories.splice(idx, 1);
+        else state.pet.equippedAccessories.push(s.value);
+      }
+      saveState();
+      renderPet();
+      renderShop();
+      jumpRobot();
+    });
+  });
+}
+
 function renderAll() {
   renderHero();
   renderPet();
   renderMissions();
+  renderShop();
 }
 
 // EVENTOS
@@ -228,8 +380,7 @@ document.getElementById("btn-alimentar").addEventListener("click", () => {
   state.pet.energia = Math.min(100, state.pet.energia + 20);
   state.pet.felicidade = Math.min(100, state.pet.felicidade + 10);
   saveState();
-  renderHero();
-  renderPet();
+  renderAll();
   jumpRobot();
   spawnHeart();
   showToast("Yummy! Robô recarregado! ⚡");
@@ -245,7 +396,7 @@ document.querySelectorAll(".seg-tab").forEach((tab) => {
 });
 
 document.getElementById("btn-toggle-mode").addEventListener("click", () => {
-  showToast("Modo Pais com PIN entra na próxima etapa!");
+  showToast("Modo Pais com PIN entra na Parte 3!");
 });
 
 renderAll();
