@@ -395,8 +395,308 @@ document.querySelectorAll(".seg-tab").forEach((tab) => {
   });
 });
 
+let isParentMode = false;
+
+function openModal(id) {
+  document.getElementById(id).classList.add("open");
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove("open");
+}
+
+function setMode(parent) {
+  isParentMode = parent;
+  document.getElementById("view-crianca").classList.toggle("active", !parent);
+  document.getElementById("view-pais").classList.toggle("active", parent);
+  const btn = document.getElementById("btn-toggle-mode");
+  btn.innerHTML = parent ? "<span>👧</span> Modo Criança" : "<span>🛡️</span> Modo Pais";
+  if (parent) renderParent();
+}
+
+function renderParent() {
+  const h = state.hero;
+  document.getElementById("parent-hero-name").textContent = h.name;
+  document.getElementById("parent-hero-meta").textContent = `Nível ${h.level} • ${h.coins} moedas • ${h.age} anos • ${h.gender}`;
+
+  const pending = state.missions.filter((m) => m.status === "pending");
+  const badge = document.getElementById("pending-badge");
+  badge.textContent = pending.length;
+  badge.style.display = pending.length > 0 ? "inline-block" : "none";
+
+  // Fila de Aprovação
+  const appList = document.getElementById("approval-list");
+  appList.innerHTML = "";
+  if (pending.length === 0) {
+    appList.innerHTML = `<div class="card empty-card"><p class="muted">Nenhuma missão aguardando 🎉</p></div>`;
+  } else {
+    pending.forEach((m) => {
+      const card = document.createElement("div");
+      card.className = "mission-card";
+      card.innerHTML = `
+        <div class="mission-icon" style="background:${m.color}">${m.icon}</div>
+        <div class="mission-info">
+          <div class="mission-title">${m.title}</div>
+          <div class="mission-meta">+${m.xp} XP • +${m.coins} moedas</div>
+        </div>
+        <div class="icon-actions">
+          <button class="btn-icon danger" data-reject="${m.id}" title="Recusar">✕</button>
+          <button class="btn-icon success" data-approve="${m.id}" title="Aprovar">✓</button>
+        </div>
+      `;
+      appList.appendChild(card);
+    });
+  }
+
+  appList.querySelectorAll("[data-approve]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const m = state.missions.find((x) => x.id === Number(btn.dataset.approve));
+      if (!m) return;
+      m.status = "done";
+      state.hero.coins += m.coins;
+      state.hero.xp += m.xp;
+      while (state.hero.xp >= state.hero.xpToNext) {
+        state.hero.xp -= state.hero.xpToNext;
+        state.hero.level += 1;
+        state.hero.xpToNext += 100;
+        showToast(`🎉 Subiu para o Nível ${state.hero.level}!`);
+      }
+      state.pet.felicidade = Math.min(100, state.pet.felicidade + 12);
+      state.pet.energia = Math.min(100, state.pet.energia + 5);
+      saveState();
+      renderAll();
+      renderParent();
+      spawnConfetti();
+      showToast(`"${m.title}" aprovada! +${m.coins} moedas`);
+    });
+  });
+
+  appList.querySelectorAll("[data-reject]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const m = state.missions.find((x) => x.id === Number(btn.dataset.reject));
+      if (!m) return;
+      m.status = "todo";
+      saveState();
+      renderMissions();
+      renderParent();
+      showToast(`"${m.title}" voltou para a lista.`);
+    });
+  });
+
+  // Gerenciar Missões
+  const pmList = document.getElementById("parent-missions-list");
+  pmList.innerHTML = "";
+  state.missions.forEach((m) => {
+    const card = document.createElement("div");
+    card.className = "mission-card";
+    card.innerHTML = `
+      <div class="mission-icon" style="background:${m.color}">${m.icon}</div>
+      <div class="mission-info">
+        <div class="mission-title">${m.title}</div>
+        <div class="mission-meta">${m.xp} XP • ${m.coins} moedas</div>
+      </div>
+      <div class="icon-actions">
+        <button class="btn-icon" data-edit-m="${m.id}">✏️</button>
+        <button class="btn-icon danger" data-del-m="${m.id}">🗑️</button>
+      </div>
+    `;
+    pmList.appendChild(card);
+  });
+
+  pmList.querySelectorAll("[data-edit-m]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const m = state.missions.find((x) => x.id === Number(btn.dataset.editM));
+      if (!m) return;
+      document.getElementById("modal-mission-title").textContent = "Editar Missão";
+      document.getElementById("edit-mission-id").value = m.id;
+      document.getElementById("edit-mission-title").value = m.title;
+      document.getElementById("edit-mission-icon").value = m.icon;
+      document.getElementById("edit-mission-xp").value = m.xp;
+      document.getElementById("edit-mission-coins").value = m.coins;
+      openModal("modal-mission");
+    });
+  });
+
+  pmList.querySelectorAll("[data-del-m]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.missions = state.missions.filter((x) => x.id !== Number(btn.dataset.delM));
+      saveState();
+      renderMissions();
+      renderParent();
+      showToast("Missão removida.");
+    });
+  });
+
+  // Gerenciar Loja
+  const prList = document.getElementById("parent-rewards-list");
+  prList.innerHTML = "";
+  state.rewards.forEach((r) => {
+    const card = document.createElement("div");
+    card.className = "shop-card";
+    card.innerHTML = `
+      <div class="shop-icon" style="background:${r.color}">${r.icon}</div>
+      <div class="shop-title">${r.title}</div>
+      <div class="shop-price">🪙 ${r.price}</div>
+      <div class="muted" style="font-size:11px;">${r.redeemed ? "Resgatado" : "Disponível"}</div>
+      <div class="icon-actions" style="margin-top:4px;">
+        <button class="btn-icon" data-edit-r="${r.id}">✏️</button>
+        ${r.redeemed ? `<button class="btn-icon success" data-reset-r="${r.id}" title="Reativar">↺</button>` : ""}
+        <button class="btn-icon danger" data-del-r="${r.id}">🗑️</button>
+      </div>
+    `;
+    prList.appendChild(card);
+  });
+
+  prList.querySelectorAll("[data-edit-r]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const r = state.rewards.find((x) => x.id === Number(btn.dataset.editR));
+      if (!r) return;
+      document.getElementById("modal-reward-title").textContent = "Editar Prêmio";
+      document.getElementById("edit-reward-id").value = r.id;
+      document.getElementById("edit-reward-title").value = r.title;
+      document.getElementById("edit-reward-icon").value = r.icon;
+      document.getElementById("edit-reward-price").value = r.price;
+      openModal("modal-reward");
+    });
+  });
+
+  prList.querySelectorAll("[data-reset-r]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const r = state.rewards.find((x) => x.id === Number(btn.dataset.resetR));
+      if (!r) return;
+      r.redeemed = false;
+      saveState();
+      renderShop();
+      renderParent();
+      showToast("Prêmio disponível novamente!");
+    });
+  });
+
+  prList.querySelectorAll("[data-del-r]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.rewards = state.rewards.filter((x) => x.id !== Number(btn.dataset.delR));
+      saveState();
+      renderShop();
+      renderParent();
+      showToast("Prêmio removido.");
+    });
+  });
+}
+
+// Alternar Modo Criança / Modo Pais
 document.getElementById("btn-toggle-mode").addEventListener("click", () => {
-  showToast("Modo Pais com PIN entra na Parte 3!");
+  if (isParentMode) {
+    setMode(false);
+  } else {
+    document.getElementById("input-pin").value = "";
+    openModal("modal-pin");
+    setTimeout(() => document.getElementById("input-pin").focus(), 100);
+  }
+});
+
+document.getElementById("btn-pin-cancel").addEventListener("click", () => closeModal("modal-pin"));
+document.getElementById("btn-pin-confirm").addEventListener("click", () => {
+  const val = document.getElementById("input-pin").value.trim();
+  if (val === state.pin) {
+    closeModal("modal-pin");
+    setMode(true);
+  } else {
+    showToast("PIN incorreto!");
+  }
+});
+
+// Abas do Modo Pais
+document.querySelectorAll(".parent-tab").forEach((tab) => {
+  tab.addEventListener("click", () => {
+    document.querySelectorAll(".parent-tab").forEach((t) => t.classList.remove("active"));
+    document.querySelectorAll(".ptab-panel").forEach((p) => p.classList.remove("active"));
+    tab.classList.add("active");
+    document.getElementById(`ptab-${tab.dataset.ptab}`).classList.add("active");
+  });
+});
+
+// Editar Perfil
+document.getElementById("btn-edit-profile").addEventListener("click", () => {
+  document.getElementById("edit-hero-name").value = state.hero.name;
+  document.getElementById("edit-hero-age").value = state.hero.age;
+  document.getElementById("edit-hero-gender").value = state.hero.gender;
+  document.getElementById("edit-parent-pin").value = state.pin;
+  openModal("modal-profile");
+});
+document.getElementById("btn-profile-cancel").addEventListener("click", () => closeModal("modal-profile"));
+document.getElementById("btn-profile-save").addEventListener("click", () => {
+  state.hero.name = document.getElementById("edit-hero-name").value.trim() || "Pequeno Isaac";
+  state.hero.age = Number(document.getElementById("edit-hero-age").value) || 9;
+  state.hero.gender = document.getElementById("edit-hero-gender").value;
+  const newPin = document.getElementById("edit-parent-pin").value.trim();
+  if (/^\d{4}$/.test(newPin)) state.pin = newPin;
+  saveState();
+  closeModal("modal-profile");
+  renderHero();
+  renderParent();
+  showToast("Perfil atualizado!");
+});
+
+// Nova / Salvar Missão
+document.getElementById("btn-new-mission").addEventListener("click", () => {
+  document.getElementById("modal-mission-title").textContent = "Nova Missão";
+  document.getElementById("edit-mission-id").value = "";
+  document.getElementById("edit-mission-title").value = "";
+  document.getElementById("edit-mission-icon").value = "⭐";
+  document.getElementById("edit-mission-xp").value = 20;
+  document.getElementById("edit-mission-coins").value = 10;
+  openModal("modal-mission");
+});
+document.getElementById("btn-mission-cancel").addEventListener("click", () => closeModal("modal-mission"));
+document.getElementById("btn-mission-save").addEventListener("click", () => {
+  const id = document.getElementById("edit-mission-id").value;
+  const title = document.getElementById("edit-mission-title").value.trim();
+  if (!title) return showToast("Digite o título da missão!");
+  const icon = document.getElementById("edit-mission-icon").value.trim() || "⭐";
+  const xp = Math.max(1, Number(document.getElementById("edit-mission-xp").value) || 10);
+  const coins = Math.max(1, Number(document.getElementById("edit-mission-coins").value) || 5);
+
+  if (id) {
+    const m = state.missions.find((x) => x.id === Number(id));
+    if (m) Object.assign(m, { title, icon, xp, coins });
+  } else {
+    state.missions.push({ id: Date.now(), title, icon, xp, coins, color: "#e0f2fe", status: "todo" });
+  }
+  saveState();
+  closeModal("modal-mission");
+  renderMissions();
+  renderParent();
+  showToast("Missão salva!");
+});
+
+// Novo / Salvar Prêmio
+document.getElementById("btn-new-reward").addEventListener("click", () => {
+  document.getElementById("modal-reward-title").textContent = "Novo Prêmio";
+  document.getElementById("edit-reward-id").value = "";
+  document.getElementById("edit-reward-title").value = "";
+  document.getElementById("edit-reward-icon").value = "🎁";
+  document.getElementById("edit-reward-price").value = 50;
+  openModal("modal-reward");
+});
+document.getElementById("btn-reward-cancel").addEventListener("click", () => closeModal("modal-reward"));
+document.getElementById("btn-reward-save").addEventListener("click", () => {
+  const id = document.getElementById("edit-reward-id").value;
+  const title = document.getElementById("edit-reward-title").value.trim();
+  if (!title) return showToast("Digite o nome do prêmio!");
+  const icon = document.getElementById("edit-reward-icon").value.trim() || "🎁";
+  const price = Math.max(1, Number(document.getElementById("edit-reward-price").value) || 50);
+
+  if (id) {
+    const r = state.rewards.find((x) => x.id === Number(id));
+    if (r) Object.assign(r, { title, icon, price });
+  } else {
+    state.rewards.push({ id: Date.now(), title, icon, price, color: "#fef3c7", redeemed: false });
+  }
+  saveState();
+  closeModal("modal-reward");
+  renderShop();
+  renderParent();
+  showToast("Prêmio salvo!");
 });
 
 renderAll();
