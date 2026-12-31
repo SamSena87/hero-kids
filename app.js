@@ -386,3 +386,425 @@ function setMode(parent) {
 function renderParent() {
   const h = state.hero;
   document.getElementById("parent-hero-name").textContent = h.name;
+  document.getElementById("parent-hero-meta").textContent = `Nível ${h.level} • ${h.coins} moedas • ${h.age} anos • ${h.gender}`;
+
+  const pending = state.missions.filter((m) => m.status === "pending");
+  const badge = document.getElementById("pending-badge");
+  badge.textContent = pending.length;
+  badge.style.display = pending.length > 0 ? "inline-block" : "none";
+
+  const appList = document.getElementById("approval-list");
+  appList.innerHTML = "";
+  if (pending.length === 0) {
+    appList.innerHTML = `<div class="card empty-card"><p class="muted">Nenhuma missão aguardando 🎉</p></div>`;
+  } else {
+    pending.forEach((m) => {
+      const card = document.createElement("div");
+      card.className = "mission-card";
+      card.innerHTML = `
+        <div class="mission-icon" style="background:${m.color}">${m.icon}</div>
+        <div class="mission-info">
+          <div class="mission-title">${m.title}</div>
+          <div class="mission-meta">+${m.xp} XP • +${m.coins} moedas</div>
+        </div>
+        <div class="icon-actions">
+          <button class="btn-icon danger" data-reject="${m.id}" title="Recusar">✕</button>
+          <button class="btn-icon success" data-approve="${m.id}" title="Aprovar">✓</button>
+        </div>
+      `;
+      appList.appendChild(card);
+    });
+  }
+
+  appList.querySelectorAll("[data-approve]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const m = state.missions.find((x) => x.id === Number(btn.dataset.approve));
+      if (!m) return;
+      m.status = "done";
+      state.hero.coins += m.coins;
+      state.hero.xp += m.xp;
+      while (state.hero.xp >= state.hero.xpToNext) {
+        state.hero.xp -= state.hero.xpToNext;
+        state.hero.level += 1;
+        state.hero.xpToNext += 100;
+        showToast(`🎉 Subiu para o Nível ${state.hero.level}!`);
+      }
+      state.pet.felicidade = Math.min(100, state.pet.felicidade + 12);
+      state.pet.energia = Math.min(100, state.pet.energia + 5);
+      saveState();
+      renderAll();
+      renderParent();
+      spawnConfetti();
+      showToast(`"${m.title}" aprovada! +${m.coins} moedas`);
+    });
+  });
+
+  appList.querySelectorAll("[data-reject]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const m = state.missions.find((x) => x.id === Number(btn.dataset.reject));
+      if (!m) return;
+      m.status = "todo";
+      saveState();
+      renderMissions();
+      renderParent();
+      showToast(`"${m.title}" voltou para a lista.`);
+    });
+  });
+
+  const pmList = document.getElementById("parent-missions-list");
+  pmList.innerHTML = "";
+  state.missions.forEach((m) => {
+    const card = document.createElement("div");
+    card.className = "mission-card";
+    card.innerHTML = `
+      <div class="mission-icon" style="background:${m.color}">${m.icon}</div>
+      <div class="mission-info">
+        <div class="mission-title">${m.title}</div>
+        <div class="mission-meta">${m.xp} XP • ${m.coins} moedas</div>
+      </div>
+      <div class="icon-actions">
+        <button class="btn-icon" data-edit-m="${m.id}">✏️</button>
+        <button class="btn-icon danger" data-del-m="${m.id}">🗑️</button>
+      </div>
+    `;
+    pmList.appendChild(card);
+  });
+
+  pmList.querySelectorAll("[data-edit-m]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const m = state.missions.find((x) => x.id === Number(btn.dataset.editM));
+      if (!m) return;
+      document.getElementById("modal-mission-title").textContent = "Editar Missão";
+      document.getElementById("edit-mission-id").value = m.id;
+      document.getElementById("edit-mission-title").value = m.title;
+      document.getElementById("edit-mission-icon").value = m.icon;
+      document.getElementById("edit-mission-xp").value = m.xp;
+      document.getElementById("edit-mission-coins").value = m.coins;
+      openModal("modal-mission");
+    });
+  });
+
+  pmList.querySelectorAll("[data-del-m]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.missions = state.missions.filter((x) => x.id !== Number(btn.dataset.delM));
+      saveState();
+      renderMissions();
+      renderParent();
+      showToast("Missão removida.");
+    });
+  });
+
+  const prList = document.getElementById("parent-rewards-list");
+  prList.innerHTML = "";
+  state.rewards.forEach((r) => {
+    const card = document.createElement("div");
+    card.className = "shop-card";
+    card.innerHTML = `
+      <div class="shop-icon" style="background:${r.color}">${r.icon}</div>
+      <div class="shop-title">${r.title}</div>
+      <div class="shop-price">🪙 ${r.price}</div>
+      <div class="muted" style="font-size:11px;">${r.redeemed ? "Resgatado" : "Disponível"}</div>
+      <div class="icon-actions" style="margin-top:4px;">
+        <button class="btn-icon" data-edit-r="${r.id}">✏️</button>
+        ${r.redeemed ? `<button class="btn-icon success" data-reset-r="${r.id}" title="Reativar">↺</button>` : ""}
+        <button class="btn-icon danger" data-del-r="${r.id}">🗑️</button>
+      </div>
+    `;
+    prList.appendChild(card);
+  });
+
+  prList.querySelectorAll("[data-edit-r]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const r = state.rewards.find((x) => x.id === Number(btn.dataset.editR));
+      if (!r) return;
+      document.getElementById("modal-reward-title").textContent = "Editar Prêmio";
+      document.getElementById("edit-reward-id").value = r.id;
+      document.getElementById("edit-reward-title").value = r.title;
+      document.getElementById("edit-reward-icon").value = r.icon;
+      document.getElementById("edit-reward-price").value = r.price;
+      openModal("modal-reward");
+    });
+  });
+
+  prList.querySelectorAll("[data-reset-r]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const r = state.rewards.find((x) => x.id === Number(btn.dataset.resetR));
+      if (!r) return;
+      r.redeemed = false;
+      saveState();
+      renderShop();
+      renderParent();
+      showToast("Prêmio disponível novamente!");
+    });
+  });
+
+  prList.querySelectorAll("[data-del-r]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.rewards = state.rewards.filter((x) => x.id !== Number(btn.dataset.delR));
+      saveState();
+      renderShop();
+      renderParent();
+      showToast("Prêmio removido.");
+    });
+  });
+}
+
+function renderProgress() {
+  const h = state.hero;
+  const wrap = document.getElementById("hero-trail-board");
+  if (!wrap) return;
+
+  const nodes = [
+    { left: 22, top: 82, label: "1" },
+    { left: 38, top: 88, label: "2" },
+    { left: 56, top: 87, label: "3" },
+    { left: 75, top: 80, label: "4" },
+    { left: 82, top: 62, label: "5" },
+    { left: 66, top: 53, label: "6" },
+    { left: 55, top: 43, label: "7" },
+    { left: 42, top: 37, label: "8" },
+    { left: 34, top: 48, label: "9" },
+    { left: 21, top: 43, label: "🏆" }
+  ];
+
+  const currentIdx = Math.max(0, Math.min(9, h.level - 1));
+  const current = nodes[currentIdx];
+
+  const pinsHtml = nodes
+    .map((n, i) => {
+      const classes = ["board-pin"];
+      if (i < currentIdx) classes.push("done");
+      if (i === currentIdx) classes.push("current");
+      if (i === 9) classes.push("goal");
+      return `<div class="${classes.join(" ")}" style="left:${n.left}%; top:${n.top}%;">${n.label}</div>`;
+    })
+    .join("");
+
+  const avatarSvg = `
+    <div class="board-avatar" style="left:${current.left}%; top:${current.top}%;">
+      <svg viewBox="0 0 80 80" width="44" height="44" aria-label="Avatar do herói">
+        <path d="M22 50 L14 74 L66 74 L58 50 Z" fill="#22C55E" stroke="#14532D" stroke-width="2.5"/>
+        <rect x="27" y="46" width="26" height="24" rx="10" fill="#2563EB" stroke="#1E293B" stroke-width="2.5"/>
+        <polygon points="40,51 35,59 40,59 38,65 45,56 40,56" fill="#FACC15"/>
+        <circle cx="40" cy="31" r="16" fill="#F6C8A4" stroke="#1E293B" stroke-width="2.5"/>
+        <path d="M24 30 C24 14, 56 14, 56 30 C52 22, 44 21, 40 24 C34 20, 28 23, 24 30 Z" fill="#5C3A21"/>
+        <circle cx="34" cy="32" r="2.3" fill="#1F2937"/>
+        <circle cx="46" cy="32" r="2.3" fill="#1F2937"/>
+        <path d="M35 39 Q40 43 45 39" fill="none" stroke="#9A3412" stroke-width="2.2" stroke-linecap="round"/>
+      </svg>
+    </div>
+  `;
+
+  wrap.innerHTML = pinsHtml + avatarSvg;
+
+  document.getElementById("trail-xp-label").textContent = `${h.xp} / ${h.xpToNext} XP`;
+  document.getElementById("trail-goal").textContent = `Nível ${h.level} • Meta: Nível 10`;
+
+  if (typeof Chart === "undefined") return;
+  const labels = ["Sex", "Sáb", "Dom", "Seg", "Ter", "Qua", "Qui"];
+  const xpData = [0, 0, 0, 0, 0, Math.round(h.xp * 0.6), h.xp];
+  const coinsData = [0, 0, 0, 0, 0, Math.round(h.coins * 0.7), h.coins];
+
+  const xpCanvas = document.getElementById("chart-xp");
+  const coinsCanvas = document.getElementById("chart-coins");
+  if (xpChartInstance) xpChartInstance.destroy();
+  if (coinsChartInstance) coinsChartInstance.destroy();
+
+  xpChartInstance = new Chart(xpCanvas, {
+    type: "line",
+    data: {
+      labels,
+      datasets: [{
+        data: xpData,
+        borderColor: "#69d143",
+        backgroundColor: "rgba(105, 209, 67, 0.2)",
+        fill: true,
+        tension: 0.35,
+        pointRadius: 3
+      }]
+    },
+    options: {
+      plugins: { legend: { display: false } },
+      scales: { y: { beginAtZero: true } }
+    }
+  });
+
+  coinsChartInstance = new Chart(coinsCanvas, {
+    type: "line",
+    data: {
+      labels,
+      datasets: [{
+        data: coinsData,
+        borderColor: "#f59e0b",
+        backgroundColor: "rgba(245, 158, 11, 0.2)",
+        fill: true,
+        tension: 0.35,
+        pointRadius: 3
+      }]
+    },
+    options: {
+      plugins: { legend: { display: false } },
+      scales: { y: { beginAtZero: true } }
+    }
+  });
+}
+
+// EVENTOS MODO CRIANÇA
+document.getElementById("btn-carinho").addEventListener("click", () => {
+  state.pet.felicidade = Math.min(100, state.pet.felicidade + 12);
+  saveState();
+  renderPet();
+  jumpRobot();
+  spawnHeart();
+  spawnHeart();
+  showToast("O Robô adorou o carinho! 💖");
+});
+
+document.getElementById("btn-alimentar").addEventListener("click", () => {
+  if (state.hero.coins < 5) {
+    showToast("Moedas insuficientes! Complete missões.");
+    return;
+  }
+  state.hero.coins -= 5;
+  state.pet.fome = Math.min(100, state.pet.fome + 25);
+  state.pet.energia = Math.min(100, state.pet.energia + 20);
+  state.pet.felicidade = Math.min(100, state.pet.felicidade + 10);
+  saveState();
+  renderAll();
+  jumpRobot();
+  spawnHeart();
+  showToast("Yummy! Robô recarregado! ⚡");
+});
+
+document.querySelectorAll(".seg-tab").forEach((tab) => {
+  tab.addEventListener("click", () => {
+    document.querySelectorAll(".seg-tab").forEach((t) => t.classList.remove("active"));
+    document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
+    tab.classList.add("active");
+    document.getElementById(`tab-${tab.dataset.tab}`).classList.add("active");
+  });
+});
+
+// ALTERNAR MODO CRIANÇA / MODO PAIS
+document.getElementById("btn-toggle-mode").addEventListener("click", () => {
+  if (isParentMode) {
+    setMode(false);
+  } else {
+    document.getElementById("input-pin").value = "";
+    openModal("modal-pin");
+    setTimeout(() => document.getElementById("input-pin").focus(), 100);
+  }
+});
+
+document.getElementById("btn-pin-cancel").addEventListener("click", () => closeModal("modal-pin"));
+document.getElementById("btn-pin-confirm").addEventListener("click", () => {
+  const val = document.getElementById("input-pin").value.trim();
+  if (val === state.pin) {
+    closeModal("modal-pin");
+    setMode(true);
+  } else {
+    showToast("PIN incorreto!");
+  }
+});
+
+// ABAS DO MODO PAIS
+document.querySelectorAll(".parent-tab").forEach((tab) => {
+  tab.addEventListener("click", () => {
+    document.querySelectorAll(".parent-tab").forEach((t) => t.classList.remove("active"));
+    document.querySelectorAll(".ptab-panel").forEach((p) => p.classList.remove("active"));
+    tab.classList.add("active");
+    document.getElementById(`ptab-${tab.dataset.ptab}`).classList.add("active");
+    if (tab.dataset.ptab === "progresso") setTimeout(renderProgress, 50);
+  });
+});
+
+// EDITAR PERFIL
+document.getElementById("btn-edit-profile").addEventListener("click", () => {
+  document.getElementById("edit-hero-name").value = state.hero.name;
+  document.getElementById("edit-hero-age").value = state.hero.age;
+  document.getElementById("edit-hero-gender").value = state.hero.gender;
+  document.getElementById("edit-parent-pin").value = state.pin;
+  openModal("modal-profile");
+});
+document.getElementById("btn-profile-cancel").addEventListener("click", () => closeModal("modal-profile"));
+document.getElementById("btn-profile-save").addEventListener("click", () => {
+  state.hero.name = document.getElementById("edit-hero-name").value.trim() || "Pequeno Isaac";
+  state.hero.age = Number(document.getElementById("edit-hero-age").value) || 9;
+  state.hero.gender = document.getElementById("edit-hero-gender").value;
+  const newPin = document.getElementById("edit-parent-pin").value.trim();
+  if (/^\d{4}$/.test(newPin)) state.pin = newPin;
+  saveState();
+  closeModal("modal-profile");
+  renderHero();
+  renderParent();
+  showToast("Perfil atualizado!");
+});
+
+// NOVA / SALVAR MISSÃO
+document.getElementById("btn-new-mission").addEventListener("click", () => {
+  document.getElementById("modal-mission-title").textContent = "Nova Missão";
+  document.getElementById("edit-mission-id").value = "";
+  document.getElementById("edit-mission-title").value = "";
+  document.getElementById("edit-mission-icon").value = "⭐";
+  document.getElementById("edit-mission-xp").value = 20;
+  document.getElementById("edit-mission-coins").value = 10;
+  openModal("modal-mission");
+});
+document.getElementById("btn-mission-cancel").addEventListener("click", () => closeModal("modal-mission"));
+document.getElementById("btn-mission-save").addEventListener("click", () => {
+  const id = document.getElementById("edit-mission-id").value;
+  const title = document.getElementById("edit-mission-title").value.trim();
+  if (!title) return showToast("Digite o título da missão!");
+  const icon = document.getElementById("edit-mission-icon").value.trim() || "⭐";
+  const xp = Math.max(1, Number(document.getElementById("edit-mission-xp").value) || 10);
+  const coins = Math.max(1, Number(document.getElementById("edit-mission-coins").value) || 5);
+
+  if (id) {
+    const m = state.missions.find((x) => x.id === Number(id));
+    if (m) Object.assign(m, { title, icon, xp, coins });
+  } else {
+    state.missions.push({ id: Date.now(), title, icon, xp, coins, color: "#e0f2fe", status: "todo" });
+  }
+  saveState();
+  closeModal("modal-mission");
+  renderMissions();
+  renderParent();
+  showToast("Missão salva!");
+});
+
+// NOVO / SALVAR PRÊMIO
+document.getElementById("btn-new-reward").addEventListener("click", () => {
+  document.getElementById("modal-reward-title").textContent = "Novo Prêmio";
+  document.getElementById("edit-reward-id").value = "";
+  document.getElementById("edit-reward-title").value = "";
+  document.getElementById("edit-reward-icon").value = "🎁";
+  document.getElementById("edit-reward-price").value = 50;
+  openModal("modal-reward");
+});
+document.getElementById("btn-reward-cancel").addEventListener("click", () => closeModal("modal-reward"));
+document.getElementById("btn-reward-save").addEventListener("click", () => {
+  const id = document.getElementById("edit-reward-id").value;
+  const title = document.getElementById("edit-reward-title").value.trim();
+  if (!title) return showToast("Digite o nome do prêmio!");
+  const icon = document.getElementById("edit-reward-icon").value.trim() || "🎁";
+  const price = Math.max(1, Number(document.getElementById("edit-reward-price").value) || 50);
+
+  if (id) {
+    const r = state.rewards.find((x) => x.id === Number(id));
+    if (r) Object.assign(r, { title, icon, price });
+  } else {
+    state.rewards.push({ id: Date.now(), title, icon, price, color: "#fef3c7", redeemed: false });
+  }
+  saveState();
+  closeModal("modal-reward");
+  renderShop();
+  renderParent();
+  showToast("Prêmio salvo!");
+});
+
+// REGISTRO DO SERVICE WORKER (PWA)
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("sw.js").catch(() => {});
+}
+
+renderAll();
