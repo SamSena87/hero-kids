@@ -215,7 +215,126 @@
       </section>
     </main>
   </div>
+<!-- MODO PAIS -->
+    <main id="view-pais" class="view">
+      <section class="card parent-hero-card">
+        <div class="parent-hero-info">
+          <div class="profile-subtitle">Painel dos Pais</div>
+          <h2 id="parent-hero-name" class="profile-name">Pequeno Isaac</h2>
+          <div class="muted" id="parent-hero-meta">Nível 3 • 60 moedas • 9 anos • Masculino</div>
+        </div>
+        <button id="btn-edit-profile" class="btn-outline btn-sm" type="button">Editar</button>
+      </section>
 
+      <nav class="parent-tabs" aria-label="Abas dos pais">
+        <button class="parent-tab active" data-ptab="aprovacao" type="button">⏳ Aprovação <span id="pending-badge" class="badge-count" style="display:none;">0</span></button>
+        <button class="parent-tab" data-ptab="missoes" type="button">⚔️ Missões</button>
+        <button class="parent-tab" data-ptab="loja" type="button">🎁 Loja</button>
+      </nav>
+
+      <!-- ABA: APROVAÇÃO -->
+      <section id="ptab-aprovacao" class="ptab-panel active">
+        <div id="approval-list" class="missions-list"></div>
+      </section>
+
+      <!-- ABA: GERENCIAR MISSÕES -->
+      <section id="ptab-missoes" class="ptab-panel">
+        <div class="panel-header">
+          <h3 class="section-title" style="margin:0;">Gerenciar Missões</h3>
+          <button id="btn-new-mission" class="btn-green btn-sm" type="button">+ Nova</button>
+        </div>
+        <div id="parent-missions-list" class="missions-list"></div>
+      </section>
+
+      <!-- ABA: GERENCIAR LOJA -->
+      <section id="ptab-loja" class="ptab-panel">
+        <div class="panel-header">
+          <h3 class="section-title" style="margin:0;">Gerenciar Loja</h3>
+          <button id="btn-new-reward" class="btn-green btn-sm" type="button">+ Novo Prêmio</button>
+        </div>
+        <div id="parent-rewards-list" class="shop-grid"></div>
+      </section>
+    </main>
+
+    <!-- MODAL PIN -->
+    <div id="modal-pin" class="modal-overlay" aria-hidden="true">
+      <div class="modal-card">
+        <h3>Área dos Pais 🛡️</h3>
+        <p class="muted">Digite o PIN de 4 dígitos (padrão: <strong>1234</strong>)</p>
+        <input id="input-pin" class="form-input pin-input" type="password" inputmode="numeric" maxlength="4" placeholder="••••" />
+        <div class="modal-actions">
+          <button id="btn-pin-cancel" class="btn-outline" type="button">Cancelar</button>
+          <button id="btn-pin-confirm" class="btn-green" type="button">Entrar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL EDITAR PERFIL -->
+    <div id="modal-profile" class="modal-overlay" aria-hidden="true">
+      <div class="modal-card">
+        <h3>Editar Perfil do Herói</h3>
+        <label class="form-label">Nome</label>
+        <input id="edit-hero-name" class="form-input" type="text" />
+        <label class="form-label">Idade</label>
+        <input id="edit-hero-age" class="form-input" type="number" min="1" max="18" />
+        <label class="form-label">Sexo</label>
+        <select id="edit-hero-gender" class="form-input">
+          <option value="Masculino">Masculino</option>
+          <option value="Feminino">Feminino</option>
+          <option value="Outro">Outro</option>
+        </select>
+        <label class="form-label">PIN dos Pais (4 dígitos)</label>
+        <input id="edit-parent-pin" class="form-input" type="text" inputmode="numeric" maxlength="4" />
+        <div class="modal-actions">
+          <button id="btn-profile-cancel" class="btn-outline" type="button">Cancelar</button>
+          <button id="btn-profile-save" class="btn-green" type="button">Salvar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL MISSÃO -->
+    <div id="modal-mission" class="modal-overlay" aria-hidden="true">
+      <div class="modal-card">
+        <h3 id="modal-mission-title">Nova Missão</h3>
+        <input id="edit-mission-id" type="hidden" />
+        <label class="form-label">Título</label>
+        <input id="edit-mission-title" class="form-input" type="text" placeholder="Ex.: Escovar os dentes" />
+        <label class="form-label">Emoji (ícone)</label>
+        <input id="edit-mission-icon" class="form-input" type="text" value="⭐" maxlength="4" />
+        <div class="form-row-2">
+          <div>
+            <label class="form-label">XP</label>
+            <input id="edit-mission-xp" class="form-input" type="number" min="5" value="20" />
+          </div>
+          <div>
+            <label class="form-label">Moedas</label>
+            <input id="edit-mission-coins" class="form-input" type="number" min="1" value="10" />
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button id="btn-mission-cancel" class="btn-outline" type="button">Cancelar</button>
+          <button id="btn-mission-save" class="btn-green" type="button">Salvar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL PRÊMIO -->
+    <div id="modal-reward" class="modal-overlay" aria-hidden="true">
+      <div class="modal-card">
+        <h3 id="modal-reward-title">Novo Prêmio</h3>
+        <input id="edit-reward-id" type="hidden" />
+        <label class="form-label">Título</label>
+        <input id="edit-reward-title" class="form-input" type="text" placeholder="Ex.: Sorvete no sábado" />
+        <label class="form-label">Emoji (ícone)</label>
+        <input id="edit-reward-icon" class="form-input" type="text" value="🎁" maxlength="4" />
+        <label class="form-label">Preço (moedas)</label>
+        <input id="edit-reward-price" class="form-input" type="number" min="1" value="50" />
+        <div class="modal-actions">
+          <button id="btn-reward-cancel" class="btn-outline" type="button">Cancelar</button>
+          <button id="btn-reward-save" class="btn-green" type="button">Salvar</button>
+        </div>
+      </div>
+    </div>
   <!-- TOAST -->
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
