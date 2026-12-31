@@ -703,33 +703,135 @@ let coinsChartInstance = null;
 
 function renderProgress() {
   const h = state.hero;
-  const trail = document.getElementById("hero-trail");
-  if (!trail) return;
-  trail.innerHTML = "";
+  const wrap = document.getElementById("hero-trail-board");
+  if (!wrap) return;
 
-  for (let i = 1; i <= 10; i++) {
-    const node = document.createElement("div");
-    node.className = "trail-node";
-    if (i < h.level) {
-      node.classList.add("done");
-      node.textContent = i;
-    } else if (i === h.level) {
-      node.classList.add("current");
-      node.textContent = "🦸";
-    } else if (i === 10) {
-      node.classList.add("goal");
-      node.textContent = "🏆";
-    } else {
-      node.textContent = i;
-    }
-    trail.appendChild(node);
-  }
+  // Coordenadas das 10 casas ao longo da estrada em S
+  const nodes = [
+    { x: 58,  y: 252, color: "#ef4444", label: "1" },
+    { x: 120, y: 266, color: "#f97316", label: "2" },
+    { x: 192, y: 250, color: "#facc15", label: "3" },
+    { x: 248, y: 214, color: "#22c55e", label: "4" },
+    { x: 205, y: 168, color: "#3b82f6", label: "5" },
+    { x: 132, y: 158, color: "#8b5cf6", label: "6" },
+    { x: 76,  y: 128, color: "#ec4899", label: "7" },
+    { x: 128, y: 92,  color: "#f97316", label: "8" },
+    { x: 208, y: 84,  color: "#22c55e", label: "9" },
+    { x: 268, y: 102, color: "#eab308", label: "🏆" }
+  ];
+
+  // Casa atual baseada no nível (limitado de 1 a 10)
+  const currentIdx = Math.max(0, Math.min(9, h.level - 1));
+  const current = nodes[currentIdx];
+
+  // Caminho da estrada em curva
+  const roadPath =
+    "M 38 248 C 85 278, 155 276, 200 248 C 258 212, 260 174, 196 164 C 122 152, 54 148, 76 118 C 98 86, 175 72, 276 102";
+
+  // SVG das casas coloridas
+  const nodesSvg = nodes
+    .map((n, i) => {
+      const done = i < currentIdx;
+      const isGoal = i === 9;
+      const fill = done ? "#f59e0b" : isGoal ? "#fef08a" : n.color;
+      const stroke = i === currentIdx ? "#ffffff" : "#1e293b";
+      const sw = i === currentIdx ? 3.5 : 2;
+      return `
+        <g>
+          <ellipse cx="${n.x}" cy="${n.y + 4}" rx="17" ry="12" fill="rgba(0,0,0,0.18)"/>
+          <ellipse cx="${n.x}" cy="${n.y}" rx="17" ry="12" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>
+          <text x="${n.x}" y="${n.y + 4}" text-anchor="middle" font-size="${isGoal ? 13 : 11}" font-weight="800" fill="${done || !isGoal ? "#fff" : "#854d0e"}" font-family="Fredoka, sans-serif">${n.label}</text>
+        </g>
+      `;
+    })
+    .join("");
+
+  // Mini cenário (montanhas, nuvens, casinhas e árvores)
+  wrap.innerHTML = `
+    <svg class="board-svg" viewBox="0 0 320 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Tabuleiro da Trilha do Herói">
+      <!-- Céu -->
+      <rect width="320" height="145" fill="#67c7f9"/>
+      <!-- Nuvens -->
+      <g fill="#ffffff" opacity="0.9">
+        <circle cx="52" cy="36" r="14"/><circle cx="68" cy="30" r="18"/><circle cx="88" cy="36" r="14"/>
+        <circle cx="242" cy="28" r="12"/><circle cx="256" cy="24" r="15"/><circle cx="272" cy="29" r="11"/>
+      </g>
+      <!-- Montanhas -->
+      <polygon points="0,120 48,62 98,120" fill="#1e3a5f"/>
+      <polygon points="62,120 128,48 194,120" fill="#172554"/>
+      <polygon points="168,120 232,58 296,120" fill="#1e3a5f"/>
+      <polygon points="246,120 304,68 320,120" fill="#172554"/>
+
+      <!-- Colinas verdes -->
+      <ellipse cx="90" cy="145" rx="140" ry="60" fill="#4ade80"/>
+      <ellipse cx="240" cy="155" rx="135" ry="62" fill="#22c55e"/>
+      <rect y="140" width="320" height="160" fill="#4ade80"/>
+      <ellipse cx="160" cy="290" rx="200" ry="50" fill="#22c55e" opacity="0.55"/>
+
+      <!-- Casinha 1 (esquerda) -->
+      <g transform="translate(20, 62)">
+        <rect x="8" y="22" width="36" height="28" rx="3" fill="#fde047" stroke="#1e293b" stroke-width="2"/>
+        <polygon points="2,24 26,4 50,24" fill="#ef4444" stroke="#1e293b" stroke-width="2"/>
+        <rect x="20" y="34" width="12" height="16" rx="6" fill="#60a5fa" stroke="#1e293b" stroke-width="1.8"/>
+      </g>
+
+      <!-- Casinha 2 (direita - meta) -->
+      <g transform="translate(242, 42)">
+        <rect x="8" y="24" width="40" height="30" rx="3" fill="#fed7aa" stroke="#1e293b" stroke-width="2"/>
+        <polygon points="2,26 28,2 54,26" fill="#dc2626" stroke="#1e293b" stroke-width="2"/>
+        <rect x="22" y="36" width="12" height="18" rx="2" fill="#fb923c" stroke="#1e293b" stroke-width="1.8"/>
+        <circle cx="28" cy="16" r="5" fill="#fef08a" stroke="#1e293b" stroke-width="1.5"/>
+      </g>
+
+      <!-- Árvores -->
+      <g>
+        <rect x="112" y="210" width="6" height="14" rx="2" fill="#78350f"/>
+        <polygon points="100,212 115,180 130,212" fill="#15803d" stroke="#14532d" stroke-width="1.5"/>
+        <rect x="282" y="205" width="6" height="16" rx="2" fill="#78350f"/>
+        <circle cx="285" cy="196" r="14" fill="#16a34a" stroke="#14532d" stroke-width="1.5"/>
+        <rect x="150" y="106" width="5" height="12" rx="2" fill="#78350f"/>
+        <polygon points="140,108 152,84 165,108" fill="#16a34a" stroke="#14532d" stroke-width="1.5"/>
+        <rect x="22" y="185" width="6" height="14" rx="2" fill="#78350f"/>
+        <circle cx="25" cy="176" r="13" fill="#15803d" stroke="#14532d" stroke-width="1.5"/>
+      </g>
+
+      <!-- Placa de seta -->
+      <g transform="translate(154, 190)">
+        <rect x="7" y="10" width="4" height="22" fill="#92400e"/>
+        <polygon points="0,4 16,4 21,9 16,14 0,14" fill="#f59e0b" stroke="#78350f" stroke-width="1.5"/>
+      </g>
+
+      <!-- Estrada (borda + asfalto branco) -->
+      <path d="${roadPath}" fill="none" stroke="#1e293b" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="${roadPath}" fill="none" stroke="#f8fafc" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/>
+
+      <!-- Casas numeradas -->
+      ${nodesSvg}
+
+      <!-- Avatar do Isaac posicionado na casa atual -->
+      <g class="board-avatar-group" transform="translate(${current.x - 20}, ${current.y - 44})">
+        <!-- Capa -->
+        <path d="M12 28 L6 42 L34 42 L28 28 Z" fill="#22c55e" stroke="#14532d" stroke-width="1.5"/>
+        <!-- Corpo -->
+        <rect x="13" y="26" width="14" height="14" rx="6" fill="#2563eb" stroke="#1e293b" stroke-width="1.5"/>
+        <!-- Cabeça -->
+        <circle cx="20" cy="16" r="11" fill="#f6c8a4" stroke="#1e293b" stroke-width="1.8"/>
+        <!-- Cabelo -->
+        <path d="M10 15 C10 4, 30 4, 30 15 C27 9, 22 9, 20 11 C16 8, 12 10, 10 15 Z" fill="#5c3a21"/>
+        <!-- Olhos -->
+        <circle cx="16.5" cy="16.5" r="1.5" fill="#1f2937"/>
+        <circle cx="23.5" cy="16.5" r="1.5" fill="#1f2937"/>
+        <!-- Sorriso -->
+        <path d="M17 21 Q20 23.5 23 21" fill="none" stroke="#9a3412" stroke-width="1.5" stroke-linecap="round"/>
+      </g>
+    </svg>
+  `;
 
   document.getElementById("trail-xp-label").textContent = `${h.xp} / ${h.xpToNext} XP`;
   document.getElementById("trail-goal").textContent = `Nível ${h.level} • Meta: Nível 10`;
 
+  // Mantém os gráficos de XP e Moedas logo abaixo
   if (typeof Chart === "undefined") return;
-
   const labels = ["Sex", "Sáb", "Dom", "Seg", "Ter", "Qua", "Qui"];
   const xpData = [0, 0, 0, 0, 0, Math.round(h.xp * 0.6), h.xp];
   const coinsData = [0, 0, 0, 0, 0, Math.round(h.coins * 0.7), h.coins];
