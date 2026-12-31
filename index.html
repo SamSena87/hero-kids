@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=3" />
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#69d143" />
 </head>
@@ -30,23 +30,15 @@
       <section class="card profile-card">
         <div class="avatar-wrap">
           <div class="avatar-circle" id="hero-avatar">
-            <!-- Avatar SVG simples (depois dá para trocar por foto/skin) -->
             <svg viewBox="0 0 80 80" width="64" height="64" aria-label="Avatar do herói">
               <circle cx="40" cy="40" r="38" fill="#E8F8E5"/>
-              <!-- Capa -->
               <path d="M22 50 L14 74 L66 74 L58 50 Z" fill="#22C55E"/>
-              <!-- Corpo -->
               <rect x="27" y="46" width="26" height="24" rx="10" fill="#2563EB"/>
-              <!-- Emblema -->
               <polygon points="40,51 35,59 40,59 38,65 45,56 40,56" fill="#FACC15"/>
-              <!-- Cabeça -->
               <circle cx="40" cy="31" r="16" fill="#F6C8A4"/>
-              <!-- Cabelo -->
               <path d="M24 30 C24 14, 56 14, 56 30 C52 22, 44 21, 40 24 C34 20, 28 23, 24 30 Z" fill="#5C3A21"/>
-              <!-- Olhos -->
               <circle cx="34" cy="32" r="2.2" fill="#1F2937"/>
               <circle cx="46" cy="32" r="2.2" fill="#1F2937"/>
-              <!-- Sorriso -->
               <path d="M35 39 Q40 43 45 39" fill="none" stroke="#9A3412" stroke-width="2" stroke-linecap="round"/>
             </svg>
           </div>
@@ -63,7 +55,7 @@
             <span id="hero-xp-text">110 / 300 XP</span>
             <span class="coins-pill">
               <span class="coin-dot">🪙</span>
-              <strong id="hero-coins">10</strong>
+              <strong id="hero-coins">60</strong>
             </span>
           </div>
         </div>
@@ -103,31 +95,26 @@
             <span class="pet-mood-bubble" id="pet-mood-bubble">😢</span>
             <div class="hearts-layer" id="hearts-layer"></div>
 
-            <!-- Robô em SVG animado -->
             <svg id="robot-svg" class="robot state-sad" viewBox="0 0 120 120" width="96" height="96">
-              <!-- Antena -->
+              <g id="acc-cape" style="display:none;">
+                <path d="M24 68 L8 108 L112 108 L96 68 Z" fill="#EF4444" opacity="0.9"/>
+              </g>
               <g class="robot-antenna">
                 <line x1="60" y1="22" x2="60" y2="10" stroke="#64748B" stroke-width="4" stroke-linecap="round"/>
                 <circle class="antenna-tip" cx="60" cy="9" r="5" fill="#F43F5E"/>
               </g>
-              <!-- Orelhas -->
               <rect x="16" y="46" width="8" height="22" rx="4" fill="#94A3B8"/>
               <rect x="96" y="46" width="8" height="22" rx="4" fill="#94A3B8"/>
-              <!-- Cabeça -->
               <rect x="24" y="22" width="72" height="68" rx="18" fill="#CBD5E1" stroke="#64748B" stroke-width="3"/>
-              <!-- Visor -->
               <rect x="33" y="34" width="54" height="34" rx="10" fill="#E2E8F0" stroke="#94A3B8" stroke-width="2"/>
-              <!-- Olhos -->
               <g class="robot-eyes">
                 <circle class="eye-left" cx="46" cy="51" r="6" fill="#FFFFFF" stroke="#334155" stroke-width="2.5"/>
                 <circle class="pupil-left" cx="46" cy="51" r="2.2" fill="#334155"/>
                 <circle class="eye-right" cx="74" cy="51" r="6" fill="#FFFFFF" stroke="#334155" stroke-width="2.5"/>
                 <circle class="pupil-right" cx="74" cy="51" r="2.2" fill="#334155"/>
               </g>
-              <!-- Bochechas (aparecem quando feliz) -->
               <circle class="cheek" cx="39" cy="60" r="3.5" fill="#FDA4AF"/>
               <circle class="cheek" cx="81" cy="60" r="3.5" fill="#FDA4AF"/>
-              <!-- Boca -->
               <g id="robot-mouth-sad">
                 <path d="M47 78 Q60 72 73 78" fill="none" stroke="#334155" stroke-width="3" stroke-linecap="round"/>
               </g>
@@ -137,11 +124,8 @@
               <g id="robot-mouth-neutral" style="display:none;">
                 <line x1="47" y1="76" x2="73" y2="76" stroke="#334155" stroke-width="3" stroke-linecap="round"/>
               </g>
-              <!-- Lágrima -->
               <path class="robot-tear" d="M46 58 Q49 64 46 67 Q43 64 46 58 Z" fill="#38BDF8"/>
-              <!-- Pescoço / base -->
               <rect x="42" y="90" width="36" height="10" rx="5" fill="#94A3B8"/>
-            <!-- ACESSÓRIOS DESBLOQUEÁVEIS (Skins) -->
               <g id="acc-glasses" style="display:none;">
                 <rect x="36" y="45" width="20" height="12" rx="4" fill="#111827"/>
                 <rect x="64" y="45" width="20" height="12" rx="4" fill="#111827"/>
@@ -154,9 +138,6 @@
                 <circle cx="60" cy="3" r="4.5" fill="#FACC15"/>
                 <rect x="42" y="21" width="36" height="4" rx="2" fill="#F472B6"/>
               </g>
-              <g id="acc-cape" style="display:none;">
-                <path d="M24 68 L8 108 L112 108 L96 68 Z" fill="#EF4444" opacity="0.9"/>
-              </g>
             </svg>
           </div>
 
@@ -167,8 +148,8 @@
             </div>
 
             <div class="stat-row">
-              <div class="stat-label"><span>🍖 Fome</span><strong id="stat-fome-val">0%</strong></div>
-              <div class="stat-bar"><div class="stat-fill fill-fome" id="stat-fome-bar" style="width:0%"></div></div>
+              <div class="stat-label"><span>🍖 Fome</span><strong id="stat-fome-val">20%</strong></div>
+              <div class="stat-bar"><div class="stat-fill fill-fome" id="stat-fome-bar" style="width:20%"></div></div>
             </div>
 
             <div class="stat-row">
@@ -177,8 +158,8 @@
             </div>
 
             <div class="stat-row">
-              <div class="stat-label"><span>⚡ Energia</span><strong id="stat-energia-val">0%</strong></div>
-              <div class="stat-bar"><div class="stat-fill fill-energia" id="stat-energia-bar" style="width:0%"></div></div>
+              <div class="stat-label"><span>⚡ Energia</span><strong id="stat-energia-val">25%</strong></div>
+              <div class="stat-bar"><div class="stat-fill fill-energia" id="stat-energia-bar" style="width:25%"></div></div>
             </div>
           </div>
         </div>
@@ -202,7 +183,6 @@
         <div id="missions-list" class="missions-list"></div>
       </section>
 
-      <!-- CONTEÚDO: LOJA (PLACEHOLDER PRÓXIMA ETAPA) -->
       <!-- CONTEÚDO: LOJA DE PRÊMIOS & SKINS -->
       <section id="tab-loja" class="tab-panel">
         <div class="shop-section">
@@ -216,8 +196,8 @@
         </div>
       </section>
     </main>
-  </div>
-<!-- MODO PAIS -->
+
+    <!-- MODO PAIS -->
     <main id="view-pais" class="view">
       <section class="card parent-hero-card">
         <div class="parent-hero-info">
@@ -257,12 +237,13 @@
         </div>
         <div id="parent-rewards-list" class="shop-grid"></div>
       </section>
+
       <!-- ABA: PROGRESSO -->
       <section id="ptab-progresso" class="ptab-panel">
         <div class="card">
           <div class="panel-header" style="margin-bottom: 12px;">
             <h3 class="section-title" style="margin:0;">Trilha do Herói</h3>
-            <span class="muted" id="trail-goal" style="font-size:12px;">Nível 10 • 1000 XP</span>
+            <span class="muted" id="trail-goal" style="font-size:12px;">Nível 3 • Meta: Nível 10</span>
           </div>
           <div id="hero-trail-board" class="board-wrap"></div>
           <div class="trail-xp-label" id="trail-xp-label">110 / 300 XP</div>
@@ -359,13 +340,15 @@
         </div>
       </div>
     </div>
+  </div>
+
   <!-- TOAST -->
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <!-- CONFETES -->
   <div id="confetti-layer" class="confetti-layer"></div>
 
-  <script src="app.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="app.js?v=3"></script>
 </body>
 </html>
