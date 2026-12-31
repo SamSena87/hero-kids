@@ -698,5 +698,93 @@ document.getElementById("btn-reward-save").addEventListener("click", () => {
   renderParent();
   showToast("Prêmio salvo!");
 });
+let xpChartInstance = null;
+let coinsChartInstance = null;
 
+function renderProgress() {
+  const h = state.hero;
+  const trail = document.getElementById("hero-trail");
+  if (!trail) return;
+  trail.innerHTML = "";
+
+  for (let i = 1; i <= 10; i++) {
+    const node = document.createElement("div");
+    node.className = "trail-node";
+    if (i < h.level) {
+      node.classList.add("done");
+      node.textContent = i;
+    } else if (i === h.level) {
+      node.classList.add("current");
+      node.textContent = "🦸";
+    } else if (i === 10) {
+      node.classList.add("goal");
+      node.textContent = "🏆";
+    } else {
+      node.textContent = i;
+    }
+    trail.appendChild(node);
+  }
+
+  document.getElementById("trail-xp-label").textContent = `${h.xp} / ${h.xpToNext} XP`;
+  document.getElementById("trail-goal").textContent = `Nível ${h.level} • Meta: Nível 10`;
+
+  if (typeof Chart === "undefined") return;
+
+  const labels = ["Sex", "Sáb", "Dom", "Seg", "Ter", "Qua", "Qui"];
+  const xpData = [0, 0, 0, 0, 0, Math.round(h.xp * 0.6), h.xp];
+  const coinsData = [0, 0, 0, 0, 0, Math.round(h.coins * 0.7), h.coins];
+
+  const xpCanvas = document.getElementById("chart-xp");
+  const coinsCanvas = document.getElementById("chart-coins");
+  if (xpChartInstance) xpChartInstance.destroy();
+  if (coinsChartInstance) coinsChartInstance.destroy();
+
+  xpChartInstance = new Chart(xpCanvas, {
+    type: "line",
+    data: {
+      labels,
+      datasets: [{
+        data: xpData,
+        borderColor: "#69d143",
+        backgroundColor: "rgba(105, 209, 67, 0.2)",
+        fill: true,
+        tension: 0.35,
+        pointRadius: 3
+      }]
+    },
+    options: {
+      plugins: { legend: { display: false } },
+      scales: { y: { beginAtZero: true } }
+    }
+  });
+
+  coinsChartInstance = new Chart(coinsCanvas, {
+    type: "line",
+    data: {
+      labels,
+      datasets: [{
+        data: coinsData,
+        borderColor: "#f59e0b",
+        backgroundColor: "rgba(245, 158, 11, 0.2)",
+        fill: true,
+        tension: 0.35,
+        pointRadius: 3
+      }]
+    },
+    options: {
+      plugins: { legend: { display: false } },
+      scales: { y: { beginAtZero: true } }
+    }
+  });
+}
+
+// Atualiza progresso ao abrir a aba
+document.querySelectorAll('.parent-tab[data-ptab="progresso"]').forEach((tab) => {
+  tab.addEventListener("click", () => setTimeout(renderProgress, 50));
+});
+
+// Registro do Service Worker (PWA)
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("sw.js").catch(() => {});
+}
 renderAll();
