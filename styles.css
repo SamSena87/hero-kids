@@ -632,3 +632,93 @@ body {
   0% { transform: translateY(0) rotate(0deg); opacity: 1; }
   100% { transform: translateY(180px) rotate(360deg); opacity: 0; }
 }
+/* LOJA E SKINS */
+.shop-section {
+  margin-bottom: 18px;
+}
+
+.shop-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.shop-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 14px 10px;
+  text-align: center;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.shop-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  display: grid;
+  place-items: center;
+  font-size: 26px;
+  margin-bottom: 2px;
+}
+
+.shop-title {
+  font-weight: 700;
+  font-size: 13px;
+  line-height: 1.2;
+}
+
+.shop-price {
+  font-size: 12px;
+  font-weight: 700;
+  color: #b45309;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.btn-shop {
+  margin-top: 4px;
+  width: 100%;
+  border: none;
+  border-radius: 12px;
+  padding: 8px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-shop.buy {
+  background: var(--green);
+  color: #fff;
+  box-shadow: 0 2px 0 var(--green-dark);
+}
+
+.btn-shop.disabled {
+  background: #d9f2cf;
+  color: #6b8e5e;
+  cursor: not-allowed;
+}
+
+.btn-shop.redeemed {
+  background: #f0fdf4;
+  color: #15803d;
+  border: 1px solid #bbf7d0;
+  cursor: default;
+}
+
+.btn-shop.equip {
+  background: #e0f2fe;
+  color: #0369a1;
+  box-shadow: 0 2px 0 #7dd3fc;
+}
+
+.btn-shop.equipped {
+  background: #f5b700;
+  color: #fff;
+  cursor: default;
+}
