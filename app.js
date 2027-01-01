@@ -543,7 +543,7 @@ function renderProgress() {
 
   const avatarSvg = `
     <div class="board-avatar" style="left:${current.left}%; top:${current.top}%;">
-      <img src="assets/isaac-heroi.jpeg" alt="Pequeno Isaac" style="width: 48px; height: 48px; object-fit: contain; border-radius: 50%;" />
+      <img src="assets/isaac-heroi.png" alt="Pequeno Isaac" style="width: 48px; height: 48px; object-fit: contain; border-radius: 50%;" />
     </div>
   `;
 
