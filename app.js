@@ -107,26 +107,6 @@ function jumpRobot() {
   el.classList.add("robot-jump");
   setTimeout(() => el.classList.remove("robot-jump"), 500);
 }
-function applyRobotSkins() {
-  const head = document.querySelector('#robot-svg rect[x="24"][y="22"]');
-  if (head) {
-    const activeColor = state.skins.find((s) => s.type === "color" && s.id === state.pet.equippedColor);
-    if (activeColor) {
-      head.setAttribute("fill", activeColor.value);
-      head.setAttribute("stroke", activeColor.stroke);
-    } else {
-      head.setAttribute("fill", "#CBD5E1");
-      head.setAttribute("stroke", "#64748B");
-    }
-  }
-
-  ["acc-glasses", "acc-hat", "acc-cape"].forEach((id) => {
-    const el = document.getElementById(id);
-    if (el) {
-      el.style.display = state.pet.equippedAccessories.includes(id) ? "block" : "none";
-    }
-  });
-}
 
 function renderHero() {
   const h = state.hero;
@@ -621,26 +601,6 @@ function renderProgress() {
   });
 }
 
-  coinsChartInstance = new Chart(coinsCanvas, {
-    type: "line",
-    data: {
-      labels,
-      datasets: [{
-        data: coinsData,
-        borderColor: "#f59e0b",
-        backgroundColor: "rgba(245, 158, 11, 0.2)",
-        fill: true,
-        tension: 0.35,
-        pointRadius: 3
-      }]
-    },
-    options: {
-      plugins: { legend: { display: false } },
-      scales: { y: { beginAtZero: true } }
-    }
-  });
-}
-
 // EVENTOS MODO CRIANÇA
 document.getElementById("btn-carinho").addEventListener("click", () => {
   state.pet.felicidade = Math.min(100, state.pet.felicidade + 12);
@@ -798,12 +758,12 @@ document.getElementById("btn-reward-save").addEventListener("click", () => {
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("sw.js").catch(() => {});
 }
+
 // Faz o Robô piscar os olhinhos aleatoriamente
 function startRobotBlink() {
   const img = document.getElementById("robot-img");
   if (!img) return;
 
-  // Pré-carrega a imagem para não dar atraso na primeira piscada
   const blinkPreload = new Image();
   blinkPreload.src = "assets/robo-piscando.jpeg";
 
@@ -816,5 +776,5 @@ function startRobotBlink() {
   }, 4000);
 }
 
-startRobotBlink();
 renderAll();
+startRobotBlink();
