@@ -1006,6 +1006,7 @@ body {
 }
 /* Remove o fundo branco das imagens JPEG */
 #hero-avatar img,
-#robot-img {
+#robot-img,
+.board-avatar img {
   mix-blend-mode: multiply;
 }
