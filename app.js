@@ -100,13 +100,13 @@ function spawnConfetti() {
 }
 
 function jumpRobot() {
-  const svg = document.getElementById("robot-svg");
-  if (!svg) return;
-  svg.classList.remove("jump-once");
-  void svg.offsetWidth;
-  svg.classList.add("jump-once");
+  const el = document.getElementById("robot-img");
+  if (!el) return;
+  el.classList.remove("robot-jump");
+  void el.offsetWidth;
+  el.classList.add("robot-jump");
+  setTimeout(() => el.classList.remove("robot-jump"), 500);
 }
-
 function applyRobotSkins() {
   const head = document.querySelector('#robot-svg rect[x="24"][y="22"]');
   if (head) {
@@ -144,45 +144,28 @@ function renderHero() {
 function renderPet() {
   const p = state.pet;
   const avg = (p.fome + p.felicidade + p.energia) / 3;
-  const svg = document.getElementById("robot-svg");
+  const img = document.getElementById("robot-img");
   const badge = document.getElementById("pet-status-badge");
   const bubble = document.getElementById("pet-mood-bubble");
   const hint = document.getElementById("pet-hint");
 
-  const mouthSad = document.getElementById("robot-mouth-sad");
-  const mouthNeutral = document.getElementById("robot-mouth-neutral");
-  const mouthHappy = document.getElementById("robot-mouth-happy");
-
-  svg.classList.remove("state-sad", "state-ok", "state-happy");
-  badge.classList.remove("sad", "ok", "happy");
-  mouthSad.style.display = "none";
-  mouthNeutral.style.display = "none";
-  mouthHappy.style.display = "none";
+  if (badge) badge.classList.remove("sad", "ok", "happy");
 
   if (avg >= 70) {
-    svg.classList.add("state-happy");
-    badge.classList.add("happy");
-    badge.textContent = "Feliz!";
-    bubble.textContent = "😄";
-    mouthHappy.style.display = "block";
-    hint.textContent = "Seu Robô está super feliz com você!";
-    hint.style.color = "#15803d";
+    if (badge) { badge.classList.add("happy"); badge.textContent = "Feliz!"; }
+    if (bubble) bubble.textContent = "😄";
+    if (hint) { hint.textContent = "Seu Robô está super feliz com você!"; hint.style.color = "#15803d"; }
+    if (img) img.style.filter = "none";
   } else if (avg >= 40) {
-    svg.classList.add("state-ok");
-    badge.classList.add("ok");
-    badge.textContent = "Bem";
-    bubble.textContent = "🙂";
-    mouthNeutral.style.display = "block";
-    hint.textContent = "Dê carinho ou complete uma missão!";
-    hint.style.color = "#b45309";
+    if (badge) { badge.classList.add("ok"); badge.textContent = "Bem"; }
+    if (bubble) bubble.textContent = "🙂";
+    if (hint) { hint.textContent = "Dê carinho ou complete uma missão!"; hint.style.color = "#b45309"; }
+    if (img) img.style.filter = "none";
   } else {
-    svg.classList.add("state-sad");
-    badge.classList.add("sad");
-    badge.textContent = "Triste";
-    bubble.textContent = "😢";
-    mouthSad.style.display = "block";
-    hint.textContent = "Complete uma missão para alegrar seu mascote!";
-    hint.style.color = "#dc2626";
+    if (badge) { badge.classList.add("sad"); badge.textContent = "Triste"; }
+    if (bubble) bubble.textContent = "😢";
+    if (hint) { hint.textContent = "Complete uma missão para alegrar seu mascote!"; hint.style.color = "#dc2626"; }
+    if (img) img.style.filter = "grayscale(0.35) brightness(0.95)";
   }
 
   document.getElementById("stat-fome-val").textContent = `${p.fome}%`;
@@ -193,9 +176,7 @@ function renderPet() {
   document.getElementById("stat-energia-bar").style.width = `${p.energia}%`;
 
   const feedBtn = document.getElementById("btn-alimentar");
-  feedBtn.disabled = state.hero.coins < 5 || (p.fome >= 100 && p.energia >= 100);
-
-  applyRobotSkins();
+  if (feedBtn) feedBtn.disabled = state.hero.coins < 5 || (p.fome >= 100 && p.energia >= 100);
 }
 
 function renderMissions() {
@@ -550,9 +531,11 @@ function renderParent() {
 }
 
 function renderProgress() {
-  const h = state.hero;
-  const wrap = document.getElementById("hero-trail-board");
-  if (!wrap) return;
+ const avatarSvg = `
+  <div class="board-avatar" style="left:${current.left}%; top:${current.top}%;">
+    <img src="assets/isaac-heroi.jpeg" alt="Pequeno Isaac" style="width: 48px; height: 48px; object-fit: contain; border-radius: 50%;" />
+  </div>
+`;
 
   const nodes = [
     { left: 22, top: 82, label: "1" },
