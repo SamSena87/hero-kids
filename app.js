@@ -789,5 +789,23 @@ document.getElementById("btn-reward-save").addEventListener("click", () => {
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("sw.js").catch(() => {});
 }
+// Faz o Robô piscar os olhinhos aleatoriamente
+function startRobotBlink() {
+  const img = document.getElementById("robot-img");
+  if (!img) return;
 
+  // Pré-carrega a imagem para não dar atraso na primeira piscada
+  const blinkPreload = new Image();
+  blinkPreload.src = "assets/robo-piscando.jpeg";
+
+  setInterval(() => {
+    if (document.hidden) return;
+    img.src = "assets/robo-piscando.jpeg";
+    setTimeout(() => {
+      img.src = "assets/robo-mascote.jpeg";
+    }, 180);
+  }, 4000);
+}
+
+startRobotBlink();
 renderAll();
