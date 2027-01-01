@@ -765,13 +765,13 @@ function startRobotBlink() {
   if (!img) return;
 
   const blinkPreload = new Image();
-  blinkPreload.src = "assets/robo-piscando.jpeg";
+  blinkPreload.src = "assets/robo-piscando.png";
 
   setInterval(() => {
     if (document.hidden) return;
-    img.src = "assets/robo-piscando.jpeg";
+    img.src = "assets/robo-piscando.png";
     setTimeout(() => {
-      img.src = "assets/robo-mascote.jpeg";
+      img.src = "assets/robo-mascote.png";
     }, 180);
   }, 4000);
 }
