@@ -1004,3 +1004,8 @@ body {
   50% { transform: translateY(0) scale(0.95); }
   70% { transform: translateY(-5px) scale(1.02); }
 }
+/* Remove o fundo branco das imagens JPEG */
+#hero-avatar img,
+#robot-img {
+  mix-blend-mode: multiply;
+}
