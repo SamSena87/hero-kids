@@ -1,4 +1,4 @@
-const CACHE_NAME = "herokids-v4";
+const CACHE_NAME = "herokids-v5";
 const ASSETS = [
   "./",
   "./index.html",
@@ -7,7 +7,8 @@ const ASSETS = [
   "./manifest.json",
   "./assets/tabuleiro-bg.jpeg",
   "./assets/isaac-heroi.jpeg",
-  "./assets/robo-mascote.jpeg"
+  "./assets/robo-mascote.jpeg",
+  "./assets/robo-piscando.jpeg"
 ];
 
 self.addEventListener("install", (e) => {
