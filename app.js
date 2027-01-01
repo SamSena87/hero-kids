@@ -531,11 +531,9 @@ function renderParent() {
 }
 
 function renderProgress() {
- const avatarSvg = `
-  <div class="board-avatar" style="left:${current.left}%; top:${current.top}%;">
-    <img src="assets/isaac-heroi.jpeg" alt="Pequeno Isaac" style="width: 48px; height: 48px; object-fit: contain; border-radius: 50%;" />
-  </div>
-`;
+  const h = state.hero;
+  const wrap = document.getElementById("hero-trail-board");
+  if (!wrap) return;
 
   const nodes = [
     { left: 22, top: 82, label: "1" },
@@ -565,16 +563,7 @@ function renderProgress() {
 
   const avatarSvg = `
     <div class="board-avatar" style="left:${current.left}%; top:${current.top}%;">
-      <svg viewBox="0 0 80 80" width="44" height="44" aria-label="Avatar do herói">
-        <path d="M22 50 L14 74 L66 74 L58 50 Z" fill="#22C55E" stroke="#14532D" stroke-width="2.5"/>
-        <rect x="27" y="46" width="26" height="24" rx="10" fill="#2563EB" stroke="#1E293B" stroke-width="2.5"/>
-        <polygon points="40,51 35,59 40,59 38,65 45,56 40,56" fill="#FACC15"/>
-        <circle cx="40" cy="31" r="16" fill="#F6C8A4" stroke="#1E293B" stroke-width="2.5"/>
-        <path d="M24 30 C24 14, 56 14, 56 30 C52 22, 44 21, 40 24 C34 20, 28 23, 24 30 Z" fill="#5C3A21"/>
-        <circle cx="34" cy="32" r="2.3" fill="#1F2937"/>
-        <circle cx="46" cy="32" r="2.3" fill="#1F2937"/>
-        <path d="M35 39 Q40 43 45 39" fill="none" stroke="#9A3412" stroke-width="2.2" stroke-linecap="round"/>
-      </svg>
+      <img src="assets/isaac-heroi.jpeg" alt="Pequeno Isaac" style="width: 48px; height: 48px; object-fit: contain; border-radius: 50%;" />
     </div>
   `;
 
@@ -611,6 +600,26 @@ function renderProgress() {
       scales: { y: { beginAtZero: true } }
     }
   });
+
+  coinsChartInstance = new Chart(coinsCanvas, {
+    type: "line",
+    data: {
+      labels,
+      datasets: [{
+        data: coinsData,
+        borderColor: "#f59e0b",
+        backgroundColor: "rgba(245, 158, 11, 0.2)",
+        fill: true,
+        tension: 0.35,
+        pointRadius: 3
+      }]
+    },
+    options: {
+      plugins: { legend: { display: false } },
+      scales: { y: { beginAtZero: true } }
+    }
+  });
+}
 
   coinsChartInstance = new Chart(coinsCanvas, {
     type: "line",
